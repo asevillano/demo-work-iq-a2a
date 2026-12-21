@@ -1,0 +1,19 @@
+# Solo entran requirements.txt, workiq/ y orquestador/ (ver Dockerfile). Lo demás no debe subir a ACR.
+.venv/
+.cache/
+.pytest_cache/
+**/__pycache__/
+*.pyc
+.env
+*.mp4
+*.pptx
+*.zip
+*.bak
+Demo segments/
+gcp_a2a/
+cliente/
+setup/
+tests/
+infra/
+README.md
+Script demo.txt

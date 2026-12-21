@@ -1,0 +1,39 @@
+DEMO A2A WORK IQ
+
+1) Copilot general
+
+resume mis reuniones de las dos ultimas semanas
+qué tiempo hace en Alcobendas?
+
+1) Copilot > SAS Viya
+
+dime el riesgo de ocupación de camas de hospitales
+
+
+2) Copilotforce
+
+¿Qué señales positivas y preocupantes ves en mis oportunidades abiertas de Salesforce? Ten en cuenta el riesgo de renovación, el estado de pago y el descuento solicitado
+
+
+3) Agente Operativa:
+
+¿Quién autoriza 12.500 EUR de importe inicial?
+¿Quién autoriza exactamente 10.000 EUR y quién 10.000,01 EUR?
+
+
+4) Agente Soporte:
+
+Hay un error en el simulador. ¿Qué prioridad tiene?
+	Tres oficinas, bloquea altas y no hay alternativa
+	Abre el ticket y envía un correo con esa incidencia.
+
+
+5) Agente Renovaciones
+
+Analiza el riesgo de renovación de Fabrikam
+
+
+6) Auto
+
+Revisa mis correos recientes sobre el simulador de altas, prepara la incidencia sin registrarla, dime quién debe autorizar un alta de 12.500 EUR, y también quiero saber las señales positivas y preocupantes que ves en mis oportunidades abiertas de Salesforce (ten en cuenta el riesgo de renovación, el estado de pago y el descuento solicitado), y analiza el riesgo de renovación de Contoso
+

@@ -1,0 +1,117 @@
+:root {
+  --bg: #f5f6fb;
+  --panel: #ffffff;
+  --ink: #1b1f2a;
+  --muted: #6b7185;
+  --line: #e3e6ef;
+  --accent: #5b5fc7;
+  --accent-2: #2f80ed;
+  --workiq: #0f7b6c;
+  --operativa: #2f80ed;
+  --soporte: #c2410c;
+  --renovaciones: #b0306a;
+  --error: #b42318;
+  --radius: 14px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); height: 100vh; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; border-radius: 10px; padding: .5rem .9rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: 0; }
+button.ghost { background: transparent; }
+button.small { padding: .25rem .6rem; font-size: .85rem; }
+button.loading, button.loading:disabled { opacity: 1; cursor: progress; display: inline-flex; align-items: center; gap: .45rem; }
+body.busy, body.busy * { cursor: progress !important; }
+.spinner { width: .95em; height: .95em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; display: inline-block; vertical-align: -0.15em; margin-right: .45rem; animation: spin .7s linear infinite; }
+button .spinner { margin-right: 0; }
+.msg.bot .spinner { color: var(--accent); }
+@keyframes spin { to { transform: rotate(360deg); } }
+code { font-family: Consolas, monospace; font-size: .85em; background: #eef0f7; padding: 0 .25em; border-radius: 4px; }
+
+header { display: flex; justify-content: space-between; align-items: center; padding: .8rem 1.4rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { display: flex; gap: .8rem; align-items: center; }
+.logo { font-size: 1.8rem; background: linear-gradient(135deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; color: transparent; }
+h1 { margin: 0; font-size: 1.2rem; }
+h1 small { font-size: .7rem; padding: .1rem .4rem; border-radius: 6px; background: #ecebfa; color: var(--accent); vertical-align: middle; }
+header p { margin: 0; color: var(--muted); font-size: .85rem; }
+.session { display: flex; gap: .6rem; align-items: center; }
+.user { font-weight: 600; }
+.badge { font-size: .75rem; padding: .2rem .55rem; border-radius: 999px; background: #eef0f7; color: var(--muted); }
+
+.banner { margin: .8rem 1.4rem 0; padding: .7rem 1rem; border-radius: 10px; background: #fff4e5; border: 1px solid #f5c27a; }
+
+main { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1rem; padding: 1rem 1.4rem; min-height: 0; }
+.chat, .trace { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); display: flex; flex-direction: column; min-height: 0; }
+
+.targets { display: flex; gap: .4rem; padding: .8rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.targets button { border-radius: 999px; font-size: .9rem; }
+.targets button.active { border-color: var(--accent); background: #ecebfa; color: var(--accent); font-weight: 600; }
+.targets button[data-key="workiq"].active { border-color: var(--workiq); background: #e6f4f1; color: var(--workiq); }
+.targets button[data-key="operativa"].active { border-color: var(--operativa); background: #e8f1fd; color: var(--operativa); }
+.targets button[data-key="soporte"].active { border-color: var(--soporte); background: #fdeee6; color: var(--soporte); }
+.targets button[data-key="renovaciones"].active { border-color: var(--renovaciones); background: #fbe9f1; color: var(--renovaciones); }
+
+.messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .8rem; }
+.empty { margin: auto; text-align: center; color: var(--muted); max-width: 30rem; }
+.msg { max-width: 92%; padding: .7rem .95rem; border-radius: 12px; line-height: 1.45; }
+.msg.user { align-self: flex-end; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+.msg.bot { align-self: flex-start; background: #f3f4f9; border: 1px solid var(--line); }
+.msg.err { align-self: flex-start; background: #fdecea; border: 1px solid #f5b5ae; color: var(--error); white-space: pre-wrap; }
+.msg .meta { font-size: .75rem; color: var(--muted); margin-top: .4rem; }
+.msg.user .meta { color: rgba(255, 255, 255, .85); }
+.msg p { margin: .3rem 0; }
+.msg ul, .msg ol { margin: .3rem 0; padding-left: 1.3rem; }
+.msg li > ul, .msg li > ol, .msg ul ul, .msg ol ul, .msg ol ol, .msg ul ol { margin: .15rem 0; }
+.msg .li-cont { margin: 0 0 .2rem 1.3rem; color: #374151; }
+.msg h3, .msg h4 { margin: .5rem 0 .3rem; font-size: 1rem; }
+.msg hr { border: 0; border-top: 1px solid var(--line); }
+.msg table { border-collapse: collapse; font-size: .9rem; }
+.msg td, .msg th { border: 1px solid var(--line); padding: .2rem .4rem; }
+.typing { color: var(--muted); font-style: italic; }
+
+.suggestions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; padding: .65rem .9rem; border-top: 1px solid var(--line); background: #fafbfe; }
+.suggestions::before { content: "Sugerencias"; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-right: .3rem; }
+.suggestions button { font-size: .8rem; padding: .3rem .65rem; border-radius: 999px; background: #fff; }
+.suggestions button:hover { border-color: var(--accent); color: var(--accent); }
+
+.composer { border-top: 1px solid var(--line); padding: .9rem 1rem 1rem; display: flex; flex-direction: column; gap: .65rem; background: #f1f3f9; border-radius: 0 0 var(--radius) var(--radius); }
+.composer textarea { width: 100%; min-height: 3.4rem; resize: none; border: 1.5px solid #c5cadb; border-radius: 12px; padding: .75rem .95rem; font: inherit; background: #fff; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); transition: border-color .15s, box-shadow .15s; }
+.composer textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91, 95, 199, .18); }
+.composer textarea:disabled { background: #f7f7fa; }
+.composer-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+
+.trace-head { display: flex; justify-content: space-between; align-items: center; padding: .7rem .9rem; border-bottom: 1px solid var(--line); }
+.trace-head h2 { margin: 0; font-size: 1rem; }
+.trace-list { flex: 1; overflow-y: auto; padding: .8rem; display: flex; flex-direction: column; gap: .7rem; }
+.muted { color: var(--muted); }
+.turn { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-top: .4rem; }
+.call { border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; padding: .6rem .75rem; font-size: .88rem; }
+.call.workiq { border-left-color: var(--workiq); }
+.call.operativa { border-left-color: var(--operativa); }
+.call.soporte { border-left-color: var(--soporte); }
+.call.renovaciones { border-left-color: var(--renovaciones); }
+.call.failed { border-left-color: var(--error); background: #fff8f7; }
+.call.running { animation: pulse 1.6s ease-in-out infinite; }
+.call .a.waiting { font-style: italic; color: var(--muted); background: transparent; }
+/* Texto que llega por SendStreamingMessage: cursor parpadeante al final. */
+.call .a.live::after, .msg.bot.streaming::after { content: "▍"; color: var(--accent); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.call .head .spinner { width: .8em; height: .8em; margin-right: .35rem; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(91, 95, 199, 0); } 50% { box-shadow: 0 0 0 4px rgba(91, 95, 199, .12); } }
+.call .head { display: flex; justify-content: space-between; gap: .5rem; font-weight: 600; }
+.call .head span { font-weight: 400; color: var(--muted); font-size: .8rem; }
+.call .q { margin: .35rem 0; color: var(--ink); }
+.call .a { color: #374151; white-space: pre-wrap; max-height: 9rem; overflow: auto; background: #fafbfe; border-radius: 6px; padding: .35rem .5rem; }
+.call .ctx { color: var(--muted); font-size: .75rem; margin-top: .3rem; word-break: break-all; }
+.call details { margin-top: .4rem; }
+.call summary { cursor: pointer; color: var(--accent); font-size: .8rem; }
+.call pre { max-height: 18rem; overflow: auto; background: #0f172a; color: #e2e8f0; padding: .6rem; border-radius: 8px; font-size: .75rem; }
+
+@media (max-width: 1000px) {
+  body { height: auto; min-height: 100vh; }
+  main { grid-template-columns: 1fr; }
+  .chat { min-height: 75vh; }
+  .trace { min-height: 50vh; }
+}

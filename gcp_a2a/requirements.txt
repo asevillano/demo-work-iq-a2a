@@ -1,0 +1,6 @@
+# Mismas versiones que el despliegue en Agent Engine, más el extra a2a de ADK.
+google-adk[a2a,mcp]==2.4.0
+google-genai==2.10.0
+mcp==1.28.1
+a2a-sdk==0.3.26
+uvicorn==0.56.0

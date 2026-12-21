@@ -1,0 +1,20 @@
+.env
+.cache/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Presentación y grabaciones de la demo (muestran datos del tenant; se guardan solo en local)
+*.pptx
+*.mp4
+*.mkv
+Demo segments/
+Demo A2A final/
+
+# Copias y temporales
+~$*
+* - copia.*
+*.bak
+*.zip

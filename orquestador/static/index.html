@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orquestador Work IQ · A2A</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">◆</span>
+      <div>
+        <h1>Orquestador Work IQ <small>A2A</small></h1>
+        <p>Banco Horizonte Demo · escenario sintético</p>
+      </div>
+    </div>
+    <div class="session">
+      <span id="router-badge" class="badge"></span>
+      <span id="user-label" class="user">Sin sesión</span>
+      <button id="btn-login" class="primary">Iniciar sesión</button>
+      <button id="btn-switch" class="ghost" hidden>Cambiar usuario</button>
+      <button id="btn-logout" class="ghost" hidden>Salir</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main>
+    <section class="chat">
+      <div class="targets" id="targets"></div>
+      <div id="messages" class="messages">
+        <div class="empty">
+          <h2>¿Qué quieres preguntar?</h2>
+          <p>En <b>Auto</b>, el orquestador decide a qué agente delegar. Elige un agente concreto para llamarlo directamente por A2A.</p>
+        </div>
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+      <form id="composer" class="composer">
+        <textarea id="input" rows="2" placeholder="Escribe un mensaje… (Enter para enviar, Mayús+Enter salto de línea)" disabled></textarea>
+        <div class="composer-actions">
+          <button type="button" id="btn-reset" class="ghost" disabled>Nueva conversación</button>
+          <button type="button" id="btn-cards" class="ghost" disabled>Ver agent cards</button>
+          <button type="submit" id="btn-send" class="primary" disabled>Enviar</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="trace">
+      <div class="trace-head">
+        <h2>Traza A2A</h2>
+        <button id="btn-clear-trace" class="ghost small">Limpiar</button>
+      </div>
+      <div id="trace-list" class="trace-list">
+        <p class="muted">Aquí aparecerá cada llamada A2A (<code>SendStreamingMessage</code> o <code>SendMessage</code>) que haga el orquestador.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="vendor/msal-browser.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
