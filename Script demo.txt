@@ -6,36 +6,36 @@ resume mis reuniones de las dos ultimas semanas
 
 2) Microsoft Copilot > Copilotforce
 
-¿Qué señales positivas y preocupantes ves en mis oportunidades abiertas de Salesforce? Ten en cuenta el riesgo de renovación, el estado de pago y el descuento solicitado
+Â¿QuÃ© seÃ±ales positivas y preocupantes ves en mis oportunidades abiertas de Salesforce? Ten en cuenta el riesgo de renovaciÃ³n, el estado de pago y el descuento solicitado
 
 3) Microsoft Copilot > Foundry
 
-qué tiempo hace en Alcobendas?
+quÃ© tiempo hace en Alcobendas?
 
 4) Microsoft Copilot > Sharepoint (no responde con Aadi, por permisos de acceso al sharepoint)
 
-¿Cuál es el código canario del plan interno y cuál es su presupuesto?
+Â¿CuÃ¡l es el cÃ³digo canario del plan interno y cuÃ¡l es su presupuesto?
 
 5) Microsoft Copilot > SAS Viya
 
-dime el riesgo de ocupación de camas de hospitales
+dime el riesgo de ocupaciÃ³n de camas de hospitales
 
 6) Agente Operativa:
 
-¿Quién autoriza 12.500 EUR de importe inicial?
-¿Quién autoriza exactamente 10.000 EUR y quién 10.000,01 EUR?
+Â¿QuiÃ©n autoriza 12.500 EUR de importe inicial?
+Â¿QuiÃ©n autoriza exactamente 10.000 EUR y quiÃ©n 10.000,01 EUR?
 
 7) Agente Soporte:
 
-Hay un error en el simulador. ¿Qué prioridad tiene?
+Hay un error en el simulador. Â¿QuÃ© prioridad tiene?
 	Tres oficinas, bloquea altas y no hay alternativa
-	Abre el ticket y envía un correo con esa incidencia.
+	Abre el ticket y envÃ­a un correo con esa incidencia.
 
 8) Agente Renovaciones (GCP)
 
-Analiza el riesgo de renovación de Fabrikam
+Analiza el riesgo de renovaciÃ³n de Fabrikam
 
 9) Auto
 
-Revisa mis correos recientes sobre el simulador de altas, prepara la incidencia sin registrarla, dime quién debe autorizar un alta de 12.500 EUR, y también quiero saber las señales positivas y preocupantes que ves en mis oportunidades abiertas de Salesforce (ten en cuenta el riesgo de renovación, el estado de pago y el descuento solicitado), y analiza el riesgo de renovación de Contoso
+Revisa mis correos recientes sobre el simulador de altas, prepara la incidencia sin registrarla, dime quiÃ©n debe autorizar un alta de 12.500 EUR, y tambiÃ©n quiero saber las seÃ±ales positivas y preocupantes que ves en mis oportunidades abiertas de Salesforce (ten en cuenta el riesgo de renovaciÃ³n, el estado de pago y el descuento solicitado), y analiza el riesgo de renovaciÃ³n de Contoso
 
