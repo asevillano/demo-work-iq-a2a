@@ -13,6 +13,10 @@ Orquestador ──A2A 1.0──► Gateway Work IQ ──► Agente Copilot Stud
                                                                                     └─ Vertex AI Search
 ```
 
+> **Para montarlo en tu entorno:** este servidor y el agente están completos, pero el agente lee sus datos de servicios que no
+> están en el repositorio (simuladores MCP de Salesforce y ServiceNow, Vertex AI Search y un bucket de contratos). Ver
+> [Reproducirlo en tu entorno](../README.md#reproducirlo-en-tu-entorno).
+
 ¿Por qué Copilot Studio en medio? El gateway de Work IQ solo enruta a agentes del catálogo de Microsoft 365
 Copilot del usuario, y no admite registrar URLs A2A externas. Copilot Studio sí consume agentes A2A
 externos y sus agentes sí funcionan por el gateway (al contrario que los *custom engine agents*).
@@ -67,7 +71,7 @@ Resultados de validación: Contoso **Alto** (73 s, `message/send`, local); Fabri
 
 ## Conexión desde Copilot Studio (hecha el 18/12/2026)
 
-Agente **Horizonte Renovaciones** (en la demo se muestra como *Agente Renovaciones*), entorno **Caldova (default)**, experiencia nueva de Copilot Studio:
+Agente **Horizonte Renovaciones** (en la demo se muestra como *Agente Renovaciones*), experiencia nueva de Copilot Studio. Instrucciones para pegar: [kit/agentes/horizonte-renovaciones.md](../kit/agentes/horizonte-renovaciones.md).
 
 1. **Agentes conectados → + → Agente A2A**:
    - URL de la tarjeta: `<A2A_GCP_URL>.well-known/agent-card.json` (la URL de `A2A_GCP_URL` en `..\.env`)

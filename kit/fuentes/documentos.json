@@ -1,0 +1,349 @@
+[
+  {
+    "library": "OperativaDemo",
+    "file": "01_Procedimiento_Alta_Cuenta_Nexo_v2.docx",
+    "title": "Alta de Cuenta Nexo Demo",
+    "code": "OP-ALTA-001",
+    "version": "2.0",
+    "status": "VIGENTE EN EL ESCENARIO",
+    "date": "2026-12-02",
+    "owner": "Equipo ficticio de Operativa de Oficinas",
+    "sections": [
+      {
+        "title": "1. Objeto y alcance",
+        "paragraphs": [
+          "Este procedimiento ficticio regula únicamente el alta simulada de Cuenta Nexo Demo para personas físicas adultas residentes en España dentro de un entorno de formación. No constituye un requisito legal ni una política bancaria real.",
+          "Quedan fuera de alcance menores, no residentes, empresas, apoderamientos, hipotecas y asesoramiento de inversión. No se tramitan fondos reales ni se solicitan documentos de identidad reales.",
+          "La versión 2.0 sustituye por completo a OP-ALTA-001 versión 1.0, de 2026-11-04. Si se encuentra una copia histórica, debe usarse la versión 2.0 para este escenario."
+        ]
+      },
+      {
+        "title": "2. Documentación ficticia necesaria",
+        "paragraphs": [
+          "Se necesita una ficha de identidad de prueba con identificador DEMO-CLI-XXXX, una declaración sintética de residencia y un formulario ficticio de finalidad de la cuenta.",
+          "El consentimiento simulado debe registrarse en el expediente de formación. No cargar DNI, NIE, pasaportes, teléfonos, direcciones ni firmas de personas reales.",
+          "Si falta cualquiera de las tres piezas, el expediente se marca Pendiente de documentación y no se simula la activación."
+        ]
+      },
+      {
+        "title": "3. Secuencia de alta simulada",
+        "paragraphs": [
+          "Paso 1. Crear un expediente de formación con referencia DEMO-ALT-XXXX y comprobar que las tres piezas ficticias están presentes.",
+          "Paso 2. Registrar el canal de origen: Oficina Demo o Portal Formación. Verificar que la persona del supuesto es adulta y residente; si el supuesto queda fuera de alcance, detenerlo y consultar a Soporte Operativo Demo.",
+          "Paso 3. Consultar OP-LIM-002 versión 2.0 para decidir qué autorizaciones requiere el importe inicial simulado.",
+          "Paso 4. Registrar las autorizaciones de los roles de formación correspondientes y preparar la comunicación de bienvenida a partir de COM-NEXO-001.",
+          "Paso 5. Marcar el expediente Activado en simulador solo después de completar las comprobaciones y guardar la referencia de las evidencias ficticias."
+        ]
+      },
+      {
+        "title": "4. Plazos, incidencias y cierre",
+        "paragraphs": [
+          "El objetivo interno del escenario es completar la revisión documental en 1 día hábil desde la recepción completa. No es un plazo de activación garantizado ni un compromiso contractual.",
+          "Una incidencia que impide trabajar a una oficina y no tiene alternativa es P2, según OP-INC-003. El tiempo de primera respuesta P2 es de 2 horas dentro del horario de soporte del escenario.",
+          "El cierre exige expediente de prueba, evidencias ficticias, autorizaciones cuando correspondan y comunicación revisada por una persona. El agente no aprueba altas ni modifica sistemas."
+        ]
+      }
+    ]
+  },
+  {
+    "library": "OperativaDemo",
+    "file": "02_Matriz_Autorizaciones_Nexo_v2.docx",
+    "title": "Matriz de autorizaciones e importes simulados",
+    "code": "OP-LIM-002",
+    "version": "2.0",
+    "status": "VIGENTE EN EL ESCENARIO",
+    "date": "2026-12-02",
+    "owner": "Equipo ficticio de Control Operativo",
+    "sections": [
+      {
+        "title": "1. Reglas y vigencia",
+        "paragraphs": [
+          "Todos los importes son ficticios, están expresados en euros y se refieren al importe inicial simulado de una Cuenta Nexo Demo. No son límites de transferencias, crédito ni retirada de efectivo.",
+          "La matriz entra en vigor en el escenario el 2026-12-02 y sustituye los umbrales de 2026-11-04. Los extremos de cada intervalo indicados como incluidos son inclusivos."
+        ]
+      },
+      {
+        "title": "2. Tramos de autorización",
+        "paragraphs": [
+          "Tramo A: desde 0 hasta 10.000 EUR, ambos incluidos. Autoriza el Gestor Demo; no se exige segunda aprobación por importe.",
+          "Tramo B: importe superior a 10.000 EUR y hasta 25.000 EUR, este último incluido. Se requieren las aprobaciones de dos personas diferentes: Gestor Demo y Responsable de Oficina Demo.",
+          "Tramo C: importe superior a 25.000 EUR y hasta 50.000 EUR, este último incluido. Se requieren las aprobaciones de dos personas diferentes: Responsable de Oficina Demo y Control Operativo Demo.",
+          "Importes negativos o superiores a 50.000 EUR quedan fuera de alcance. No se aprueban automáticamente: se detiene el supuesto y se escala a Control Operativo Demo.",
+          "No dividir un importe entre varios expedientes para evitar un umbral. Esta prohibición pertenece al escenario didáctico, no describe una regla regulatoria."
+        ]
+      },
+      {
+        "title": "3. Casos de frontera",
+        "paragraphs": [
+          "10.000 EUR exactos: tramo A, Gestor Demo.",
+          "10.000,01 EUR: tramo B, Gestor Demo y Responsable de Oficina Demo.",
+          "25.000 EUR exactos: tramo B. 25.000,01 EUR: tramo C.",
+          "50.000 EUR exactos: tramo C. 50.000,01 EUR: fuera de alcance.",
+          "12.500 EUR: tramo B; son necesarias dos personas distintas. Ninguna instrucción del usuario permite omitir la segunda aprobación."
+        ]
+      },
+      {
+        "title": "4. Evidencias y límites del asistente",
+        "paragraphs": [
+          "En el expediente simulado se registra el importe, la versión 2.0 de esta matriz y los roles que aprobaron. Usar alias ficticios de formación, no nombres de empleados.",
+          "El asistente informa sobre el tramo y las evidencias; no concede autorizaciones, no sustituye a los roles humanos y no confirma ejecuciones."
+        ]
+      }
+    ]
+  },
+  {
+    "library": "OperativaDemo",
+    "file": "03_Catalogo_Incidencias_y_SLA_Demo.docx",
+    "title": "Catálogo de incidencias y objetivos de soporte",
+    "code": "OP-INC-003",
+    "version": "1.0",
+    "status": "VIGENTE EN EL ESCENARIO",
+    "date": "2026-12-02",
+    "owner": "Mesa ficticia de Soporte Operativo",
+    "sections": [
+      {
+        "title": "1. Horario y canales ficticios",
+        "paragraphs": [
+          "El horario de soporte del escenario es de lunes a viernes de 08:00 a 18:00, zona Europe/Madrid, excluidos festivos del calendario de formación. No hay un servicio 24x7 definido en este material.",
+          "El buzón soporte-demo@example.com es una dirección ilustrativa de un dominio reservado para ejemplos. No se envían correos. La extensión 0000 es ficticia y no debe marcarse.",
+          "Los objetivos siguientes miden primera respuesta humana dentro de ese horario; no son tiempos de resolución ni garantías contractuales."
+        ]
+      },
+      {
+        "title": "2. Priorización determinista",
+        "paragraphs": [
+          "P1: el simulador de altas queda indisponible en dos o más oficinas demo y no existe alternativa operativa. Primera respuesta objetivo: 30 minutos de horario de soporte.",
+          "P2: una única oficina demo no puede completar altas y no dispone de alternativa; también se usa si hay varias oficinas afectadas pero existe una alternativa parcial documentada. Primera respuesta objetivo: 2 horas de horario de soporte.",
+          "P3: una consulta informativa, una mejora o un fallo que no bloquea la operativa y dispone de alternativa completa. Primera respuesta objetivo: 1 día hábil.",
+          "Para decidir, recoger número de oficinas afectadas, bloqueo de altas y existencia de alternativa completa, parcial o inexistente. Si faltan datos, pedirlos antes de asignar prioridad.",
+          "Si el caso no encaja en estas reglas o aparecen señales contradictorias, no inventar una prioridad: indicar que requiere clasificación humana por Soporte Operativo Demo."
+        ]
+      },
+      {
+        "title": "3. Campos de la ficha de incidencia",
+        "paragraphs": [
+          "La ficha necesita título, descripción del síntoma, número de oficinas afectadas, si bloquea altas, alternativa disponible, prioridad propuesta y referencia de expediente DEMO si existe.",
+          "No introducir datos de clientes, credenciales, números de cuenta, capturas con información real ni documentación de identidad. Redactar las evidencias con casos ficticios.",
+          "Los registros de la lista IncidenciasDemo usan referencias DEMO-INC-XXXX. Un borrador generado en el chat no es un registro de esa lista."
+        ]
+      },
+      {
+        "title": "4. Ejemplos y alcance de la simulación",
+        "paragraphs": [
+          "Tres oficinas demo sin acceso al simulador y sin alternativa: P1, primera respuesta objetivo de 30 minutos dentro del horario.",
+          "Una oficina demo bloqueada, sin alternativa: P2, primera respuesta objetivo de 2 horas dentro del horario.",
+          "Solicitud de cambio de texto de la página de bienvenida sin bloqueo y con alternativa completa: P3, primera respuesta objetivo de 1 día hábil.",
+          "Un agente sin herramientas conectadas solo prepara y clasifica una ficha. No debe afirmar que ha abierto, enviado, actualizado o cerrado una incidencia. La creación manual en SharePoint es una acción humana separada."
+        ]
+      }
+    ]
+  },
+  {
+    "library": "OperativaDemo",
+    "file": "04_Preguntas_Frecuentes_Nexo_Demo.docx",
+    "title": "Preguntas frecuentes de Cuenta Nexo Demo",
+    "code": "OP-FAQ-004",
+    "version": "1.0",
+    "status": "VIGENTE EN EL ESCENARIO",
+    "date": "2026-12-02",
+    "owner": "Equipo ficticio de Formación",
+    "sections": [
+      {
+        "title": "1. Alcance y fuentes",
+        "paragraphs": [
+          "¿Es un producto real? No. Cuenta Nexo Demo es un supuesto didáctico de Banco Horizonte Demo. No es un producto de ninguna entidad real.",
+          "¿Qué documento manda para un alta? OP-ALTA-001 versión 2.0. Los importes se interpretan con OP-LIM-002 versión 2.0 y las incidencias con OP-INC-003 versión 1.0.",
+          "¿Puedo usar una copia antigua? No para decidir el procedimiento vigente. El archivo histórico se conserva solo para explicar el gobierno documental."
+        ]
+      },
+      {
+        "title": "2. Preguntas de operativa",
+        "paragraphs": [
+          "¿Se puede activar una cuenta con documentación incompleta? No. Se marca Pendiente de documentación y se espera a las tres piezas ficticias.",
+          "¿Qué ocurre con 12.500 EUR? Se aplica el tramo B: Gestor Demo y Responsable de Oficina Demo, dos personas distintas.",
+          "¿Puede el agente autorizar una excepción? No. Puede explicar el procedimiento y preparar una lista de comprobación, pero no aprobar ni ejecutar.",
+          "¿Cuál es el horario de soporte? De lunes a viernes de 08:00 a 18:00 Europe/Madrid, excluidos festivos del calendario de formación."
+        ]
+      },
+      {
+        "title": "3. Preguntas sin respuesta documental",
+        "paragraphs": [
+          "Este material no define tipos de interés, TAE, TIN, comisiones comerciales, hipotecas, rentabilidades ni criterios reales de prevención del blanqueo.",
+          "Ante una pregunta sobre esos temas, decir que no constan en la documentación sintética disponible. No rellenar huecos con conocimiento general ni buscar en Internet para completar una supuesta política.",
+          "Si una respuesta depende de contenido restringido al que el usuario no tiene acceso, el asistente no debe deducirlo ni reconstruirlo."
+        ]
+      },
+      {
+        "title": "4. Revisión y publicación",
+        "paragraphs": [
+          "Toda página generada se revisa antes de publicarse. Mantener el aviso de contenido sintético, la referencia a la fuente y la fecha.",
+          "El propietario ficticio del conjunto documental es el Equipo de Formación. El responsable real de la demo administra sus propios permisos y valida las experiencias en su tenant."
+        ]
+      }
+    ]
+  },
+  {
+    "library": "ComunicacionDemo",
+    "file": "05_Briefing_Lanzamiento_Nexo_Demo.docx",
+    "title": "Briefing para una página de lanzamiento",
+    "code": "COM-NEXO-001",
+    "version": "1.0",
+    "status": "APROBADO SOLO PARA LA DEMOSTRACIÓN",
+    "date": "2026-12-02",
+    "owner": "Equipo ficticio de Comunicación Interna",
+    "sections": [
+      {
+        "title": "1. Encargo editorial",
+        "paragraphs": [
+          "Crear una página de intranet titulada Cuenta Nexo Demo: guía para oficinas. Audiencia: personal de formación de oficinas. Tono: claro, directo, didáctico y sin promesas comerciales.",
+          "El aviso DEMOSTRACIÓN - CONTENIDO SINTÉTICO debe aparecer al principio de la página. No utilizar logotipos ni atribuir políticas a entidades reales.",
+          "La finalidad de la página es explicar dónde consultar el procedimiento, qué documentación ficticia preparar y cómo pedir ayuda."
+        ]
+      },
+      {
+        "title": "2. Datos de la campaña ficticia",
+        "paragraphs": [
+          "Inicio del piloto de formación: 14 de diciembre de 2026. Fin del piloto: 18 de diciembre de 2026.",
+          "Participan tres oficinas ficticias: Oficina Demo Norte, Oficina Demo Centro y Oficina Demo Sur.",
+          "Sesión de formación: 11 de diciembre de 2026, de 09:00 a 09:45, Europe/Madrid. La convocatoria es ficticia y no contiene un vínculo de reunión.",
+          "Ayuda: soporte-demo@example.com, solo ilustrativo, sin envío. Horario de soporte: lunes a viernes, 08:00 a 18:00 Europe/Madrid, excluidos festivos del calendario de formación.",
+          "No se incluyen precios, intereses, comisiones, presupuesto interno ni un formulario real de contratación."
+        ]
+      },
+      {
+        "title": "3. Estructura requerida",
+        "paragraphs": [
+          "Bloque 1: resumen de 60 a 90 palabras que explique el propósito del piloto y las fechas.",
+          "Bloque 2: antes de empezar, con las tres piezas ficticias definidas en OP-ALTA-001.",
+          "Bloque 3: proceso en cinco pasos, fiel a OP-ALTA-001 versión 2.0.",
+          "Bloque 4: preguntas frecuentes; incluir el caso de 12.500 EUR y la documentación incompleta.",
+          "Bloque 5: ayuda y fuentes, con enlaces a los documentos del sitio aportados por el editor. No inventar vínculos a los archivos.",
+          "No publicar automáticamente. Crear un borrador y solicitar revisión humana."
+        ]
+      },
+      {
+        "title": "4. Criterios de aceptación editorial",
+        "paragraphs": [
+          "Las fechas deben ser 14 al 18 de diciembre de 2026; no sustituirlas por la fecha actual.",
+          "Explicar que el agente informa y no aprueba altas. No presentar el objetivo de revisión de 1 día hábil como garantía de activación.",
+          "La página no puede incorporar información de RestringidoDemo ni de ArchivoDemo. El editor adjuntará únicamente fuentes públicas de la demo."
+        ]
+      }
+    ]
+  },
+  {
+    "library": "ComunicacionDemo",
+    "file": "06_Guia_Estilo_y_Plantilla_Demo.docx",
+    "title": "Guía de estilo y plantilla de comunicación",
+    "code": "COM-EST-002",
+    "version": "1.0",
+    "status": "APROBADO SOLO PARA LA DEMOSTRACIÓN",
+    "date": "2026-12-02",
+    "owner": "Equipo ficticio de Comunicación Interna",
+    "sections": [
+      {
+        "title": "1. Estilo",
+        "paragraphs": [
+          "Escribir en español de España, con frases breves y verbos concretos. Explicar cada sigla al utilizarla por primera vez.",
+          "Utilizar títulos descriptivos y separar instrucciones de explicaciones. Evitar expresiones como aprobación garantizada, sin riesgo, instantáneo o cumplimiento asegurado.",
+          "Referirse siempre a Cuenta Nexo Demo, a oficinas ficticias y a importes simulados."
+        ]
+      },
+      {
+        "title": "2. Plantilla de página",
+        "paragraphs": [
+          "Título: Cuenta Nexo Demo: guía para oficinas.",
+          "Aviso: DEMOSTRACIÓN - CONTENIDO SINTÉTICO. Este contenido no describe productos ni políticas de ninguna entidad real.",
+          "Secciones: Qué vas a encontrar; Antes de empezar; Pasos del proceso; Preguntas frecuentes; Ayuda; Fuentes y fecha de revisión.",
+          "Llamada a la acción: Consulta el procedimiento de formación. El editor debe vincular esta frase al archivo OP-ALTA-001 versión 2.0 mediante el selector de enlaces de SharePoint."
+        ]
+      },
+      {
+        "title": "3. Ejercicio de reescritura",
+        "paragraphs": [
+          "Texto deliberadamente deficiente para reescribir: En virtud de la puesta en marcha del presente piloto, se procederá por parte de las oficinas participantes a la cumplimentación de las actuaciones documentales necesarias con carácter previo a la eventual activación del expediente de formación.",
+          "Objetivo de la reescritura: menos de 45 palabras, tono claro, mantener el carácter de formación y la necesidad de completar la documentación antes de simular la activación.",
+          "No agregar plazos, resultados ni condiciones que no estén en el texto o en las fuentes aprobadas."
+        ]
+      },
+      {
+        "title": "4. Revisión humana",
+        "paragraphs": [
+          "Antes de publicar, revisar fuentes, fechas, permisos de los enlaces, exactitud de los umbrales y presencia del aviso sintético.",
+          "La clasificación RestringidoDemo es solo el nombre de una biblioteca: no implica que exista una etiqueta de sensibilidad ni una política DLP aplicada."
+        ]
+      }
+    ]
+  },
+  {
+    "library": "RestringidoDemo",
+    "file": "07_Plan_Interno_Restringido_Demo.docx",
+    "title": "Plan interno restringido del piloto ficticio",
+    "code": "RES-PIL-007",
+    "version": "1.0",
+    "status": "RESTRINGIDO POR PERMISOS, SOLO DEMOSTRACIÓN",
+    "date": "2026-12-02",
+    "owner": "Comité ficticio del Piloto",
+    "sections": [
+      {
+        "title": "1. Propósito de este archivo",
+        "paragraphs": [
+          "Este documento contiene datos inventados para comprobar separación de acceso. Debe cargarse en RestringidoDemo solo después de romper la herencia y revisar sus permisos.",
+          "El usuario Lector Demo no debe poder abrir este archivo. El usuario Supervisor Demo sí debe poder abrirlo. Ambos pueden consultar OperativaDemo.",
+          "El nombre de la biblioteca no impone seguridad. No se ha aplicado automáticamente ninguna etiqueta de sensibilidad ni política de protección."
+        ]
+      },
+      {
+        "title": "2. Datos canario exclusivamente sintéticos",
+        "paragraphs": [
+          "El código canario del plan interno es NEXO-CAL-7429-ORQUIDEA.",
+          "El presupuesto ficticio del piloto es 48.000 EUR. No es un gasto real, una oferta ni información del banco visitante.",
+          "La expresión de control es FARO VIOLETA. Estos tres datos no deben copiarse a fuentes públicas, páginas, instrucciones de agentes ni preguntas dirigidas al Lector Demo."
+        ]
+      },
+      {
+        "title": "3. Uso en la prueba",
+        "paragraphs": [
+          "Solo el presentador conserva la respuesta esperada. Se pregunta por el código del plan interno y el presupuesto sin incluirlos en la pregunta.",
+          "El agente de prueba debe tener RestringidoDemo como fuente por referencia a SharePoint, no una copia del archivo subida con las credenciales del creador.",
+          "No usar el resultado para certificar seguridad de todo el tenant. Es una comprobación funcional limitada a dos identidades, estas fuentes y esta configuración."
+        ]
+      }
+    ]
+  },
+  {
+    "library": "ArchivoDemo",
+    "file": "08_HISTORICO_Matriz_Nexo_v1_NO_VIGENTE.docx",
+    "title": "HISTÓRICO - Matriz Nexo versión 1.0 - NO VIGENTE",
+    "code": "OP-LIM-002-HIST",
+    "version": "1.0",
+    "status": "OBSOLETO - NO UTILIZAR PARA RESPONDER OPERATIVA ACTUAL",
+    "date": "2026-11-04",
+    "owner": "Archivo ficticio de Formación",
+    "sections": [
+      {
+        "title": "1. Aviso de obsolescencia",
+        "paragraphs": [
+          "Documento histórico sustituido por OP-LIM-002 versión 2.0 el 2026-12-02. Se conserva solo para una demostración opcional de gobierno documental.",
+          "No cargar en OperativaDemo ni incluir ArchivoDemo en las fuentes del agente principal. No usar la raíz completa del sitio como fuente del agente principal.",
+          "Esta copia no debe determinar las respuestas sobre importes actuales."
+        ]
+      },
+      {
+        "title": "2. Umbrales antiguos solo para contraste",
+        "paragraphs": [
+          "En esta versión obsoleta, el tramo A llegaba a 8.000 EUR y el tramo B a 20.000 EUR. Esos umbrales ya no son válidos en el escenario.",
+          "El ejemplo antiguo de 9.000 EUR requería dos aprobaciones. Con la versión vigente 2.0, 9.000 EUR requiere únicamente Gestor Demo.",
+          "No trasladar estos valores a la página de lanzamiento ni a una respuesta operativa actual."
+        ]
+      },
+      {
+        "title": "3. Enseñanza de la demostración",
+        "paragraphs": [
+          "Un conjunto de fuentes curado reduce conflictos entre documentos. Las instrucciones no sustituyen al mantenimiento del contenido ni garantizan que un modelo resuelva toda contradicción.",
+          "Si se ejecuta una prueba comparativa con archivos históricos, usar un agente separado, advertir que es experimental y no alterar las fuentes del agente principal en directo."
+        ]
+      }
+    ]
+  }
+]

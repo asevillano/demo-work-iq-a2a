@@ -1,0 +1,11 @@
+{
+  "name": "demo-work-iq-a2a-kit",
+  "private": true,
+  "description": "Genera los documentos sint?ticos de SharePoint de la demo (Banco Horizonte Demo)",
+  "scripts": {
+    "generar": "node fuentes/generar-kit.cjs"
+  },
+  "dependencies": {
+    "docx": "^9.7.1"
+  }
+}

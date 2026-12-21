@@ -1,0 +1,66 @@
+[
+  {
+    "file": "documentos/OperativaDemo/01_Procedimiento_Alta_Cuenta_Nexo_v2.docx",
+    "code": "OP-ALTA-001",
+    "version": "2.0",
+    "status": "VIGENTE EN EL ESCENARIO",
+    "bytes": 12021,
+    "paragraphs": 14
+  },
+  {
+    "file": "documentos/OperativaDemo/02_Matriz_Autorizaciones_Nexo_v2.docx",
+    "code": "OP-LIM-002",
+    "version": "2.0",
+    "status": "VIGENTE EN EL ESCENARIO",
+    "bytes": 11738,
+    "paragraphs": 14
+  },
+  {
+    "file": "documentos/OperativaDemo/03_Catalogo_Incidencias_y_SLA_Demo.docx",
+    "code": "OP-INC-003",
+    "version": "1.0",
+    "status": "VIGENTE EN EL ESCENARIO",
+    "bytes": 12081,
+    "paragraphs": 15
+  },
+  {
+    "file": "documentos/OperativaDemo/04_Preguntas_Frecuentes_Nexo_Demo.docx",
+    "code": "OP-FAQ-004",
+    "version": "1.0",
+    "status": "VIGENTE EN EL ESCENARIO",
+    "bytes": 11846,
+    "paragraphs": 12
+  },
+  {
+    "file": "documentos/ComunicacionDemo/05_Briefing_Lanzamiento_Nexo_Demo.docx",
+    "code": "COM-NEXO-001",
+    "version": "1.0",
+    "status": "APROBADO SOLO PARA LA DEMOSTRACIÓN",
+    "bytes": 11970,
+    "paragraphs": 17
+  },
+  {
+    "file": "documentos/ComunicacionDemo/06_Guia_Estilo_y_Plantilla_Demo.docx",
+    "code": "COM-EST-002",
+    "version": "1.0",
+    "status": "APROBADO SOLO PARA LA DEMOSTRACIÓN",
+    "bytes": 11823,
+    "paragraphs": 12
+  },
+  {
+    "file": "documentos/RestringidoDemo/07_Plan_Interno_Restringido_Demo.docx",
+    "code": "RES-PIL-007",
+    "version": "1.0",
+    "status": "RESTRINGIDO POR PERMISOS, SOLO DEMOSTRACIÓN",
+    "bytes": 11599,
+    "paragraphs": 9
+  },
+  {
+    "file": "documentos/ArchivoDemo/08_HISTORICO_Matriz_Nexo_v1_NO_VIGENTE.docx",
+    "code": "OP-LIM-002-HIST",
+    "version": "1.0",
+    "status": "OBSOLETO - NO UTILIZAR PARA RESPONDER OPERATIVA ACTUAL",
+    "bytes": 11531,
+    "paragraphs": 8
+  }
+]

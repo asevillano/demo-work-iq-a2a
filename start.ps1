@@ -67,7 +67,7 @@ if ($Reglas) {
     $tenant = Get-EnvValue "TENANT_ID"
     $actual = (& az account show --query tenantId -o tsv 2>$null)
     if ($LASTEXITCODE -ne 0 -or $actual -ne $tenant) {
-        Write-Host "  az no tiene sesión en Caldova: abro el inicio de sesión…" -ForegroundColor Yellow
+        Write-Host "  az no tiene sesión en el tenant de .env: abro el inicio de sesión…" -ForegroundColor Yellow
         az login --tenant $tenant --only-show-errors | Out-Null
         if ($LASTEXITCODE -ne 0) {
             Write-Fallo "az login falló. Reintenta o arranca con -Reglas"

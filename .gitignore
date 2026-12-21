@@ -18,3 +18,6 @@ Demo A2A final/
 * - copia.*
 *.bak
 *.zip
+
+# Dependencias del generador del kit
+kit/node_modules/
