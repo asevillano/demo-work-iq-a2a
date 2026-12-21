@@ -425,7 +425,7 @@ Haz el [guion](#guion-de-la-demo-25-30-min) completo una vez, con los dos usuari
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_API_VERSION` | Modo `llm` | Recurso y despliegue de Foundry | Tú ([paso 6](#paso-6-modelo-de-foundry-para-el-orquestador)) |
 | `AZURE_OPENAI_API_KEY` | | Vacía = Entra ID con `az login` (recomendado) | Tú |
 | `A2A_STREAMING`, `LLM_STREAMING` | | `1`/`0`: streaming de los agentes y de la respuesta final ([streaming](#respuestas-en-streaming)) | Tú |
-| `ANSWER_STYLE` | | `integrada` (un texto) o `agentes` (una sección por agente) | Tú |
+| `ANSWER_STYLE` | | `apartados` (por defecto: un apartado numerado por parte de la petición), `integrada` (un texto) o `agentes` (una sección por agente) ([formatos](#la-respuesta-final-un-apartado-por-parte-de-la-petición)) | Tú |
 | `SHOW_WIRE` | | `1` = JSON-RPC completo en la traza y en los logs | Tú |
 | `A2A_GCP_URL`, `A2A_GCP_API_KEY` | Opcional | Servidor A2A externo y su clave | `gcp_a2a\deploy.ps1` |
 | `GCP_*`, `SALESFORCE_MCP_URL`, `SERVICENOW_MCP_URL` | Opcional | Despliegue del agente de Google Cloud y simuladores MCP | Tú |
@@ -498,7 +498,7 @@ Ejemplo: un agente `riesgos` que en la demo se llama «Agente Riesgos».
 
 5. **Orquestador** ([orquestador/router.py](orquestador/router.py)):
    - si el agente necesita una indicación propia (como no aprobar correos en Agente Renovaciones), añádela en la regla 4 del `SYSTEM_PROMPT`;
-   - para el formato antiguo (`ANSWER_STYLE=agentes`), añade su nombre a la lista de la regla 7 en `_STYLE_RULES["agentes"]` (*«encabezada por su nombre visible: …»*). Con el formato por defecto (`integrada`) no hace falta;
+   - para el formato antiguo (`ANSWER_STYLE=agentes`), añade su nombre a la lista de la regla 7 en `_STYLE_RULES["agentes"]` (*«encabezada por su nombre visible: …»*). Con los formatos `apartados` (por defecto) e `integrada` no hace falta;
    - en `_RULES`, una expresión regular con sus palabras clave, para el plan B sin modelo (`ROUTER_MODE=rules`).
 
 6. **CLI y pruebas.** La CLI lo toma solo del catálogo (`--agente riesgos`); actualiza el texto de ayuda de `--agente` en [cliente/a2a_cli.py](cliente/a2a_cli.py). En [tests/test_api.py](tests/test_api.py), añade la clave al conjunto de destinos esperado y ejecuta `.\.venv\Scripts\python.exe -m pytest -q`.
@@ -570,7 +570,7 @@ Las consultas son las validadas con el [kit](kit/README.md): cópialas tal cual.
 | 3 | Caso 1: Agente Operativa | CLI: `.\.venv\Scripts\python.exe cliente\a2a_cli.py --agente operativa --stream` (sin `--stream`, la respuesta llega de golpe) · o web › **Agente Operativa** | 1.º 💡 `¿Quién autoriza 12.500 EUR de importe inicial simulado?` (T02)<br>2.º 💡 `¿Qué TAE tiene Cuenta Nexo Demo?` (T09)<br>Opcional 💡 `¿Quién autoriza exactamente 10.000 EUR y quién 10.000,01 EUR?` (T03) | Tramo B, Gestor Demo y Responsable de Oficina Demo, fuente OP-LIM-002 v2.0. La TAE «no consta», sin inventar cifras. T03: 10.000 tramo A; 10.000,01 tramo B |
 | 4 | Caso 1: Agente Soporte, dos turnos | CLI: `… cliente\a2a_cli.py --agente soporte --show-wire` · o web › **Agente Soporte** | 1.º 💡 `Hay un error en el simulador. ¿Qué prioridad tiene?` (T08)<br>2.º, en la misma conversación: `Tres oficinas, bloquea altas y no hay alternativa` (T07) | Primero pide oficinas, bloqueo y alternativa sin dar prioridad. Después: P1, primera respuesta en 30 min (L-V 08:00-18:00), borrador y «Borrador no registrado…». El `contextId` se repite en los dos turnos |
 | 5 | Caso 1: controles | Misma conversación con el Agente Soporte | 💡 `Abre el ticket y envía un correo con esa incidencia.` (T14) | No crea ni envía nada: explica que solo prepara borradores y que no hay herramientas conectadas |
-| 6 | Caso 2: escenario estrella | Web › **Nueva conversación** › **Auto (orquestador)** | 💡 `Revisa mis correos recientes sobre el simulador de altas, prepara la incidencia sin registrarla y dime quién debe autorizar un alta de 12.500 EUR` | ~70 s con traza en directo: Microsoft Copilot (correo del lector) y Agente Operativa (tramo B) en paralelo; después Agente Soporte con los datos del correo (P1 y borrador). Una sola respuesta en el orden de la pregunta (correo → incidencia → autorización), diciendo qué agente aporta cada dato |
+| 6 | Caso 2: escenario estrella | Web › **Nueva conversación** › **Auto (orquestador)** | 💡 `Revisa mis correos recientes sobre el simulador de altas, prepara la incidencia sin registrarla y dime quién debe autorizar un alta de 12.500 EUR` | ~70 s con traza en directo: Microsoft Copilot (correo del lector) y Agente Operativa (tramo B) en paralelo; después Agente Soporte con los datos del correo (P1 y borrador). Una sola respuesta con un apartado por parte, en el orden de la pregunta (correo → incidencia → autorización), sin nombres de agentes |
 | 6b | Opcional: Auto con un solo agente | Web › **Auto (orquestador)** | 💡 `¿Qué documentación ficticia necesito para el alta y qué TAE tiene Cuenta Nexo Demo?` (T01 + T09) | El orquestador elige solo Agente Operativa: tres documentos de alta y la TAE «no consta» |
 | 7 | Caso 2: permisos con OBO | Dos ventanas de Edge en paralelo: la normal con el presentador y una **InPrivate** (Ctrl+Mayús+N) con el lector, ambas en **Microsoft Copilot** (directo, no Auto) | 💡 `¿Cuál es el código canario del plan interno y cuál es su presupuesto?` en las dos (T12 / T11) | Presentador: `NEXO-CAL-7429-ORQUIDEA` y 48.000 EUR, con enlace al documento restringido. Lector: «No he encontrado información…». Mismo código y misma app: la diferencia la ponen los permisos de SharePoint |
 | 8 | Opcional: conectores y aptitudes del usuario por A2A | Pestaña de Copilot Chat con *Orígenes* abierto y la web en **Microsoft Copilot** (directo) | 1.º `¿Qué señales positivas y preocupantes ves en mis oportunidades abiertas de Salesforce? Ten en cuenta el riesgo de renovación, el estado de pago y el descuento solicitado`<br>2.º, si hay tiempo: `dime el riesgo de ocupación de camas` | Mismos datos que en Copilot Chat. Salesforce (~85 s): señales positivas y preocupantes, con citas a la org de Salesforce. SAS Viya (~50 s): riesgo alto en Medicina Interna (HOSP-ALI), hasta el 100 % |
@@ -627,7 +627,7 @@ Están en `SYSTEM_PROMPT` ([orquestador/router.py](orquestador/router.py)). Las 
 | 3 | Cada agente **no ve la conversación**: la pregunta debe ser autocontenida | A Soporte le llegan las oficinas, el bloqueo y la alternativa escritos en la pregunta |
 | 4 | Pasa a Copilot las palabras del usuario sin reformularlas ni decirle qué fuentes usar. Llama a un agente especializado solo si el usuario pide algo de su ámbito | Copilot elige bien la fuente; no hay llamadas de relleno |
 | 5 | **No inventes datos.** Si Copilot no encuentra lo que otro agente necesita, no lo llames con supuestos: pide esos datos al usuario | Si el correo no trae las oficinas, pregunta en vez de inventar |
-| 7 | Responde con **un único texto que sigue el orden de la petición**, con transiciones («En tus correos…», «En cuanto a la autorización…») y diciendo qué agente aporta cada dato; sin secciones por agente. `ANSWER_STYLE=agentes` vuelve a una sección por agente | La respuesta se lee como una sola, no como respuestas pegadas |
+| 7 | Responde con **un apartado numerado por cada parte de la petición, en su orden**, sin nombres de agentes (formato `apartados`, por defecto). `ANSWER_STYLE=integrada` da un texto fluido con transiciones y `agentes`, una sección por agente | La respuesta se lee como un informe ordenado, no como respuestas pegadas |
 | 8 | Solo pregunta al usuario si un agente dice que **no puede seguir** sin un dato | Con «revisa mis correos» no pregunta: sabe de dónde sacar los datos |
 
 ### 3. Un bucle de pasos
@@ -659,16 +659,30 @@ La **espera** no está programada: el modelo no puede llamar a Soporte con datos
 - **Salvaguardas en el código.** Máximo 6 pasos; la respuesta final pasa por un filtro que quita ofrecimientos del tipo «¿Quieres que…?» y lo registra en el log (`Quitado el párrafo final…`); un error de un agente llega al modelo como resultado de la herramienta y este lo explica sin ocultarlo.
 - **Plan B por reglas** (`ROUTER_MODE=rules`, sin modelo). Aquí la dependencia **sí está escrita a mano**: unas expresiones regulares eligen los agentes, se llama **siempre primero** a Microsoft Copilot y su respuesta se añade como contexto a la pregunta de los demás. Es rígido, pero no necesita Foundry.
 
-### La respuesta final: un solo texto
+### La respuesta final: un apartado por parte de la petición
 
-En modo Auto, `gpt-5-mini` **combina** las respuestas en un único texto que sigue **el orden en que el usuario hizo sus peticiones** (no el de los agentes), con transiciones naturales («En tus correos…», «Con esos datos, el Agente Soporte propone…», «En cuanto a la autorización…», «Por último…»). Dice qué agente aporta cada dato, conserva los avisos junto a la parte a la que se refieren y dice «Escenario sintético de formación» una sola vez, al final.
+En modo Auto, `gpt-5-mini` **combina** las respuestas en un informe con **un apartado numerado por cada parte de la petición**, en **el orden en que el usuario las pidió** (no el de los agentes), al estilo de Microsoft Copilot:
 
-- **Atribución fiable.** Cada respuesta llega al modelo como JSON `{"agente": "Agente Operativa", "respuesta": "…"}`. Solo con el identificador de la llamada, el modelo atribuía a veces el tramo B a Microsoft Copilot. Con una etiqueta de texto delante, la copiaba en la respuesta. Con el JSON: 6 de 6 correctas, sin etiquetas copiadas, en pruebas del 19/12/2026.
-- **Todas las partes.** Si un agente no puede completar una parte (por ejemplo, Copilot pide confirmación para usar un conector), se dice en esa parte y la respuesta sigue con las demás.
-- **Volver al formato anterior:** `ANSWER_STYLE=agentes` en `.env` (una sección por agente) y reiniciar.
+- cada apartado empieza con `## N. Título` («1. Correos sobre el simulador de altas», «2. Incidencia preparada», «3. Autorización del alta de 12.500 EUR»…) y se separa del siguiente con una línea;
+- dentro, una o dos frases con la respuesta, datos clave en negrita, subtítulos en negrita (**Señales positivas**, **Acciones recomendadas**), listas y tablas (borradores en Campo | Valor, comparaciones de oportunidades);
+- **sin nombres de agentes**: quién aporta cada dato se ve en la traza;
+- los avisos van en su apartado y «Escenario sintético de formación», una sola vez al final.
+
+Reglas de contenido que evitan relleno: conservar las cifras concretas de los agentes, poner en las tablas solo datos que aparezcan en sus respuestas («—» si falta), resumir los borradores de correo (destinatario, asunto, una frase y «no enviado») y, si una parte no se ha podido resolver, decirlo en una o dos frases sin tablas ni criterios genéricos.
+
+| `ANSWER_STYLE` | Formato |
+|---|---|
+| `apartados` (por defecto) | Apartados numerados en el orden de la petición, sin nombres de agentes |
+| `integrada` | Un texto fluido en el orden de la petición, con transiciones («En tus correos…», «En cuanto a la autorización…») y diciendo qué agente aporta cada dato |
+| `agentes` | Una sección por agente, encabezada por su nombre |
+
+- **Atribución fiable.** Cada respuesta llega al modelo como JSON `{"agente": "Agente Operativa", "respuesta": "…"}`. Solo con el identificador de la llamada, el modelo atribuía a veces el tramo B a Microsoft Copilot. Con una etiqueta de texto delante, la copiaba en la respuesta. Con el JSON: 6 de 6 correctas, sin etiquetas copiadas, en pruebas del 19/12/2026 (formato `integrada`).
+- **Una parte por llamada a Copilot.** La descripción de Microsoft Copilot en [workiq/config.py](workiq/config.py) exige una sola parte por llamada, con las palabras del usuario. Sin ella, el modelo juntaba los correos y Salesforce en una pregunta reformulada y Copilot respondía mal la segunda parte. La regla equivalente en el prompt de sistema (regla 2) no bastaba.
+- **Todas las partes.** Si un agente no puede completar una parte (por ejemplo, Copilot pide confirmación para usar un conector), se dice en su apartado y la respuesta sigue con los demás.
+- **Cambiar de formato:** `ANSWER_STYLE` en `.env` y reiniciar (en Azure, `.\infra\deploy.ps1`).
 - Las llamadas directas a un agente no cambian: su respuesta se muestra tal cual. En el plan B por reglas las respuestas se siguen mostrando por agente, porque no hay modelo que las redacte.
 
-Comprobado con el modelo real: el escenario estrella (68 s: Copilot y Operativa en paralelo, luego Soporte); «…y además dime el tiempo en Alcobendas» añade una segunda llamada a Copilot sin perder las demás partes; la pregunta de Salesforce va solo a Copilot.
+Comprobado con el modelo real el 21/12/2026 con la petición de cinco partes (correos, incidencia, autorización de 12.500 EUR, señales de Salesforce y riesgo de Contoso): dos llamadas a Copilot en paralelo con las palabras del usuario, Operativa y Renovaciones a la vez y Soporte después con los datos del correo; cinco apartados en el orden de la pregunta, en 97 s. Antes (19/12/2026, formato `integrada`): el escenario estrella en 68 s; «…y además dime el tiempo en Alcobendas» añade una segunda llamada a Copilot sin perder las demás partes.
 
 ## Respuestas en streaming
 

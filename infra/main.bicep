@@ -46,8 +46,8 @@ param azureOpenAIApiVersion string = '2025-04-01-preview'
 @allowed(['llm', 'rules'])
 param routerMode string = 'llm'
 
-@allowed(['integrada', 'agentes'])
-param answerStyle string = 'integrada'
+@allowed(['apartados', 'integrada', 'agentes'])
+param answerStyle string = 'apartados'
 
 param a2aStreaming bool = true
 param llmStreaming bool = true

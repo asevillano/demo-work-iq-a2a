@@ -35,7 +35,10 @@ def targets() -> dict[str, Target]:
             # nuevo del usuario funciona sin tocar el orquestador.
             "Agente por defecto: asistente general del usuario. Responde con sus datos de Microsoft 365, con "
             "los orígenes y conectores que el usuario tenga activados y con conocimiento general. Úsalo para "
-            "cualquier petición, o parte de una petición, que no sea del ámbito de los agentes especializados.",
+            "cualquier petición, o parte de una petición, que no sea del ámbito de los agentes especializados. "
+            "Cada llamada lleva UNA sola parte de la petición, con las palabras del usuario sin reformular: si "
+            "hay varias partes para este agente (por ejemplo, unos correos y unas oportunidades de Salesforce), "
+            "haz una llamada por parte, en paralelo.",
         ),
         "operativa": Target(
             "operativa", "Agente Operativa", env("AGENT_OPERATIVA_ID") or None,

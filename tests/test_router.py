@@ -338,9 +338,12 @@ async def test_llm_streaming_falls_back_when_stream_unavailable():
 
 
 def test_answer_style_changes_format_rules():
-    integrada = Orchestrator(None, TARGETS, mode="rules")._system_prompt()
+    apartados = Orchestrator(None, TARGETS, mode="rules")._system_prompt()
+    integrada = Orchestrator(None, TARGETS, mode="rules", answer_style="integrada")._system_prompt()
     agentes = Orchestrator(None, TARGETS, mode="rules", answer_style="agentes")._system_prompt()
-    assert "ORDEN EN QUE EL USUARIO HIZO SUS PETICIONES" in integrada and "una sección" not in integrada
+    assert "APARTADO NUMERADO POR CADA PARTE" in apartados and "NO menciones a los agentes" in apartados
+    assert "ORDEN EN QUE EL USUARIO HIZO SUS PETICIONES" in integrada and "APARTADO NUMERADO" not in integrada
     assert "una sección\n   por agente" in agentes and "ORDEN EN QUE" not in agentes
-    assert "{" not in integrada.split("Reglas:")[1] and "{" not in agentes.split("Reglas:")[1]
-    assert Orchestrator(None, TARGETS, mode="rules", answer_style="otro").answer_style == "integrada"
+    for prompt in (apartados, integrada, agentes):
+        assert "{" not in prompt.split("Reglas:")[1]
+    assert Orchestrator(None, TARGETS, mode="rules", answer_style="otro").answer_style == "apartados"

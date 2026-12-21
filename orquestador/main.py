@@ -101,7 +101,7 @@ async def lifespan(app: FastAPI):
         show_wire=env("SHOW_WIRE", "1") == "1",
         streaming=env("A2A_STREAMING", "1") == "1",
         llm_streaming=env("LLM_STREAMING", "1") == "1",
-        answer_style=env("ANSWER_STYLE", "integrada"),
+        answer_style=env("ANSWER_STYLE", "apartados"),
     )
     app.state.conversations: dict[str, Conversation] = {}
     if not app.state.auth:

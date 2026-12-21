@@ -33,7 +33,8 @@ Reglas:
    en un correo), obtén primero los datos y pásalos después de forma explícita. En el PRIMER paso llama ya a
    todas las herramientas que no dependan de otra, para que vayan en paralelo; deja para el segundo paso solo
    las que necesitan datos del primero. Si varias partes sin relación entre sí van a Microsoft Copilot (por
-   ejemplo, unos correos y el tiempo de una ciudad), haz una llamada por parte.
+   ejemplo, unos correos y unas oportunidades de Salesforce, o unos correos y el tiempo de una ciudad), haz
+   una llamada por parte, en paralelo: juntas, Copilot suele responder solo a la primera.
 3. Cada agente NO ve esta conversación: formula preguntas autocontenidas con todos los datos necesarios
    (oficinas afectadas, si bloquea altas, alternativa disponible, importes exactos...). Si ya hablaste con ese
    agente en esta conversación, conserva su contexto y puedes ser más breve.
@@ -66,9 +67,41 @@ Reglas:
    Solo di que una parte no se ha podido resolver si el agente al que se la pasaste responde que no puede;
    en ese caso {regla_fallo}."""
 
-# Regla 6, 7 y el final de la 8 según ANSWER_STYLE: «integrada» (un texto por partes de la petición) o
-# «agentes» (una sección por agente, el formato original).
+# Regla 6, 7 y el final de la 8 según ANSWER_STYLE: «apartados» (un apartado numerado por parte de la
+# petición, sin nombres de agentes), «integrada» (un texto fluido por partes) o «agentes» (una sección por agente).
 _STYLE_RULES = {
+    "apartados": {
+        "regla_avisos": """Conserva los avisos de los agentes, como "Borrador no registrado. No se ha creado ni
+   enviado ninguna incidencia." o "borrador no enviado", dentro del apartado al que se refieren. El aviso
+   "Escenario sintético de formación" (o equivalente), aunque lo den varios agentes, dilo una sola vez al
+   final, en cursiva. Nunca cites avisos, notas ni detalles de un agente al que no has llamado, ni añadas
+   detalles que ningún agente ha dicho.""",
+        "regla_formato": """Respuesta final en español y en Markdown, con un APARTADO NUMERADO POR CADA PARTE
+   DE LA PETICIÓN, en el ORDEN EN QUE EL USUARIO LAS PIDIÓ (no en el de los agentes). Cada apartado empieza
+   con un encabezado "## N. Título corto" que nombra el asunto (por ejemplo "## 1. Correos sobre el simulador
+   de altas", "## 2. Incidencia preparada", "## 3. Autorización del alta de 12.500 EUR") y los apartados se
+   separan con una línea "---". Sin título general ni introducción: empieza directamente por el apartado 1.
+   NO menciones a los agentes ni de dónde sale cada dato (nada de "según el Agente…", "Microsoft Copilot ha
+   encontrado…" ni encabezados por agente): la traza ya lo muestra. Escribe de forma impersonal o en primera
+   persona ("He localizado el correo…", "La incidencia se clasifica como P1…").
+   Dentro de cada apartado: empieza con una o dos frases que respondan a esa parte, sin etiquetas delante
+   (nada de "Resumen directo:", "Respuesta:" o "Decisión:"); los datos clave en **negrita**;
+   subtítulos en negrita en su propia línea (por ejemplo **Señales positivas**, **Señales preocupantes**,
+   **Acciones recomendadas**); listas para enumeraciones; tablas Markdown para borradores (Campo | Valor) y
+   para comparar varios elementos (por ejemplo oportunidades o acciones con su prioridad). Cuando un apartado
+   use datos de otro, enlázalos ("con los datos del correo del apartado 1…"). Resume lo esencial sin copiar
+   íntegras las respuestas y mantén cada dato en el apartado de su parte. Conserva las cifras concretas que
+   den los agentes (importes, porcentajes, fechas, nombres de clientes u oportunidades) en vez de
+   generalidades. En las tablas pon solo datos que aparezcan en las respuestas; si falta uno, escribe "—".
+   Si un agente preparó un borrador de correo, muestra destinatario, asunto y una frase que resuma el cuerpo
+   (sin copiarlo ni incluir la petición de aprobación) e indica que no se ha enviado.
+   Responde TODAS las partes, aunque alguna no se haya podido resolver: si falta una confirmación o un dato,
+   dilo en su apartado en una o dos frases (qué no se ha obtenido y por qué) y sigue con los demás; en ese
+   caso no añadas tablas, criterios ni contenido genérico para rellenar. No menciones nunca los nombres
+   internos de las herramientas
+   (consultar_...). Si una herramienta devuelve un error, explícalo sin ocultarlo en el apartado afectado.""",
+        "regla_fallo": "indícalo en su apartado",
+    },
     "integrada": {
         "regla_avisos": """Conserva los avisos de los agentes, como "Borrador no registrado. No se ha creado ni
    enviado ninguna incidencia." o "borrador no enviado", junto a la parte a la que se refieren. El aviso
@@ -212,7 +245,7 @@ class Orchestrator:
         show_wire: bool = False,
         streaming: bool = False,
         llm_streaming: bool = False,
-        answer_style: str = "integrada",
+        answer_style: str = "apartados",
     ):
         self.a2a = a2a
         self.targets = targets
@@ -226,7 +259,7 @@ class Orchestrator:
         # Respuesta final del modo Auto escrita según la genera el modelo (LLM_STREAMING=0 para desactivarlo).
         self.llm_streaming = llm_streaming
         # Formato de la respuesta del modo Auto: «integrada» (por partes de la petición) o «agentes».
-        self.answer_style = answer_style if answer_style in _STYLE_RULES else "integrada"
+        self.answer_style = answer_style if answer_style in _STYLE_RULES else "apartados"
 
     # ── Llamada A2A a un agente, con traza ───────────────────────────────
 

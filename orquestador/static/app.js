@@ -13,7 +13,7 @@ const SUGGESTIONS = {
     "¿Qué documentación ficticia necesito para el alta y qué TAE tiene Cuenta Nexo Demo?",
   ],
   workiq: [
-    "¿Qué reuniones tengo hoy?",
+    "resume mis reuniones de las dos ultimas semanas",
     "Resume mis correos recientes sobre el simulador de altas",
     "¿Cuál es el código canario del plan interno y cuál es su presupuesto?",
   ],
