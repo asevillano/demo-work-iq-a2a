@@ -242,6 +242,40 @@ async def test_streaming_without_final_artifact_joins_deltas():
     await client.aclose()
 
 
+async def test_streaming_keeps_earlier_message_when_final_artifact_restarts():
+    # Copilot responde en dos mensajes (apartados 1-2 y, tras usar una aptitud, el 3); el gateway reenvía cada
+    # uno completo con append=false. El segundo no debe borrar el primero.
+    gw = stream_gateway(sse(
+        {"task": {"id": "t1", "contextId": "c", "status": {"state": "TASK_STATE_SUBMITTED"}}},
+        {"artifactUpdate": {"artifact": {"artifactId": "a1", "parts": [{"text": "## 1. Correos"}]}, "append": True}},
+        {"artifactUpdate": {"artifact": {"artifactId": "a1", "parts": [{"text": "## 1. Correos\n## 2. Incidencia"}]},
+                            "append": False}},
+        {"artifactUpdate": {"artifact": {"artifactId": "a1", "parts": [{"text": "## 3. Sales"}]}, "append": True}},
+        {"artifactUpdate": {"artifact": {"artifactId": "a1", "parts": [
+            {"text": "## 3. Salesforce"}, {"data": {"url": "https://x"}, "mediaType": "application/json"}]},
+            "append": False}},
+        {"statusUpdate": {"taskId": "t1", "status": {"state": "TASK_STATE_COMPLETED"}}},
+    ))
+    client = gw.client()
+    reply = await client.send_streaming_message("tok", "hola")
+    assert reply.text == "## 1. Correos\n## 2. Incidencia\n\n## 3. Salesforce"
+    await client.aclose()
+
+
+async def test_streaming_cumulative_final_artifact_replaces_previous():
+    gw = stream_gateway(sse(
+        {"task": {"id": "t1", "contextId": "c", "status": {"state": "TASK_STATE_SUBMITTED"}}},
+        {"artifactUpdate": {"artifact": {"artifactId": "a1", "parts": [{"text": "## 1. Correos"}]}, "append": False}},
+        {"artifactUpdate": {"artifact": {"artifactId": "a1", "parts": [{"text": "## 1. Correos\n## 2. Incidencia"}]},
+                            "append": False}},
+        {"statusUpdate": {"taskId": "t1", "status": {"state": "TASK_STATE_COMPLETED"}}},
+    ))
+    client = gw.client()
+    reply = await client.send_streaming_message("tok", "hola")
+    assert reply.text == "## 1. Correos\n## 2. Incidencia"
+    await client.aclose()
+
+
 async def test_streaming_server_answering_json_is_accepted():
     gw = stream_gateway(json.dumps(task_result("sin stream")).encode(), ctype="application/json")
     client = gw.client()

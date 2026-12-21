@@ -67,7 +67,7 @@ Reglas:
    Solo di que una parte no se ha podido resolver si el agente al que se la pasaste responde que no puede;
    en ese caso {regla_fallo}."""
 
-# Regla 6, 7 y el final de la 8 según ANSWER_STYLE: «apartados» (un apartado numerado por parte de la
+# Regla 6, 7 y el final de la 8 según ANSWER_STYLE: «apartados» (un apartado sin número por parte de la
 # petición, sin nombres de agentes), «integrada» (un texto fluido por partes) o «agentes» (una sección por agente).
 _STYLE_RULES = {
     "apartados": {
@@ -76,11 +76,11 @@ _STYLE_RULES = {
    "Escenario sintético de formación" (o equivalente), aunque lo den varios agentes, dilo una sola vez al
    final, en cursiva. Nunca cites avisos, notas ni detalles de un agente al que no has llamado, ni añadas
    detalles que ningún agente ha dicho.""",
-        "regla_formato": """Respuesta final en español y en Markdown, con un APARTADO NUMERADO POR CADA PARTE
-   DE LA PETICIÓN, en el ORDEN EN QUE EL USUARIO LAS PIDIÓ (no en el de los agentes). Cada apartado empieza
-   con un encabezado "## N. Título corto" que nombra el asunto (por ejemplo "## 1. Correos sobre el simulador
-   de altas", "## 2. Incidencia preparada", "## 3. Autorización del alta de 12.500 EUR") y los apartados se
-   separan con una línea "---". Sin título general ni introducción: empieza directamente por el apartado 1.
+        "regla_formato": """Respuesta final en español y en Markdown, con UN APARTADO POR CADA PARTE DE LA
+   PETICIÓN, en el ORDEN EN QUE EL USUARIO LAS PIDIÓ (no en el de los agentes). Cada apartado empieza con un
+   encabezado "## Título corto" que nombra el asunto, SIN NÚMEROS (por ejemplo "## Correos sobre el simulador
+   de altas", "## Incidencia preparada", "## Autorización del alta de 12.500 EUR") y los apartados se
+   separan con una línea "---". Sin título general ni introducción: empieza directamente por el primero.
    NO menciones a los agentes ni de dónde sale cada dato (nada de "según el Agente…", "Microsoft Copilot ha
    encontrado…" ni encabezados por agente): la traza ya lo muestra. Escribe de forma impersonal o en primera
    persona ("He localizado el correo…", "La incidencia se clasifica como P1…").
@@ -89,7 +89,7 @@ _STYLE_RULES = {
    subtítulos en negrita en su propia línea (por ejemplo **Señales positivas**, **Señales preocupantes**,
    **Acciones recomendadas**); listas para enumeraciones; tablas Markdown para borradores (Campo | Valor) y
    para comparar varios elementos (por ejemplo oportunidades o acciones con su prioridad). Cuando un apartado
-   use datos de otro, enlázalos ("con los datos del correo del apartado 1…"). Resume lo esencial sin copiar
+   use datos de otro, enlázalos ("con los datos del correo…"). Resume lo esencial sin copiar
    íntegras las respuestas y mantén cada dato en el apartado de su parte. Conserva las cifras concretas que
    den los agentes (importes, porcentajes, fechas, nombres de clientes u oportunidades) en vez de
    generalidades. En las tablas pon solo datos que aparezcan en las respuestas; si falta uno, escribe "—".

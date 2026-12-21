@@ -8,6 +8,7 @@ se descarga antes la agent card y se envía el mensaje a su `url`.
 from __future__ import annotations
 
 import json
+import logging
 import time
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
@@ -20,6 +21,8 @@ import httpx
 
 GATEWAY_URL = "https://workiq.svc.cloud.microsoft/a2a/"
 WORKIQ_SCOPE = "api://workiq.svc.cloud.microsoft/.default"
+
+log = logging.getLogger("orquestador")
 
 # Pistas de la tabla de solución de problemas del quickstart.
 _HINTS = {
@@ -362,6 +365,7 @@ class WorkIQA2AClient:
 
         task: dict[str, Any] = {}
         artifacts: dict[str, dict] = {}
+        snapshots: dict[str, list] = {}  # partes del último artefacto completo (append=false) de cada id
         message: dict | None = None
         counts: dict[str, int] = {}
         started = time.perf_counter()
@@ -419,7 +423,17 @@ class WorkIQA2AClient:
                                 artifacts[key] = {**art, "parts": list(parts)}
                                 await notify("delta", _parts_text(art))
                             else:
+                                previous = snapshots.get(key)
+                                if previous and not _parts_text(art).startswith(_parts_text({"parts": previous})[:200]):
+                                    # Copilot puede responder en varios mensajes (por ejemplo, tras usar una
+                                    # aptitud a mitad de respuesta) y el gateway reenvía entonces solo el último:
+                                    # sustituirlo haría perder los apartados anteriores.
+                                    log.warning("Artefacto %s: llega otro completo que no continúa al anterior "
+                                                "(%d + %d caracteres); se añade a continuación", key,
+                                                len(_parts_text({"parts": previous})), len(_parts_text(art)))
+                                    parts = [*previous, {"text": "\n\n"}, *parts]
                                 artifacts[key] = {**art, "parts": list(parts)}
+                                snapshots[key] = list(parts)
                                 await notify("replace", "".join(_parts_text(a) for a in artifacts.values()))
         except httpx.HTTPError as exc:
             raise A2AError(f"Fallo de red en el stream A2A: {type(exc).__name__}: {exc}",

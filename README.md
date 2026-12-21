@@ -425,7 +425,7 @@ Haz el [guion](#guion-de-la-demo-25-30-min) completo una vez, con los dos usuari
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_API_VERSION` | Modo `llm` | Recurso y despliegue de Foundry | Tú ([paso 6](#paso-6-modelo-de-foundry-para-el-orquestador)) |
 | `AZURE_OPENAI_API_KEY` | | Vacía = Entra ID con `az login` (recomendado) | Tú |
 | `A2A_STREAMING`, `LLM_STREAMING` | | `1`/`0`: streaming de los agentes y de la respuesta final ([streaming](#respuestas-en-streaming)) | Tú |
-| `ANSWER_STYLE` | | `apartados` (por defecto: un apartado numerado por parte de la petición), `integrada` (un texto) o `agentes` (una sección por agente) ([formatos](#la-respuesta-final-un-apartado-por-parte-de-la-petición)) | Tú |
+| `ANSWER_STYLE` | | `apartados` (por defecto: un apartado por parte de la petición), `integrada` (un texto) o `agentes` (una sección por agente) ([formatos](#la-respuesta-final-un-apartado-por-parte-de-la-petición)) | Tú |
 | `SHOW_WIRE` | | `1` = JSON-RPC completo en la traza y en los logs | Tú |
 | `A2A_GCP_URL`, `A2A_GCP_API_KEY` | Opcional | Servidor A2A externo y su clave | `gcp_a2a\deploy.ps1` |
 | `GCP_*`, `SALESFORCE_MCP_URL`, `SERVICENOW_MCP_URL` | Opcional | Despliegue del agente de Google Cloud y simuladores MCP | Tú |
@@ -627,7 +627,7 @@ Están en `SYSTEM_PROMPT` ([orquestador/router.py](orquestador/router.py)). Las 
 | 3 | Cada agente **no ve la conversación**: la pregunta debe ser autocontenida | A Soporte le llegan las oficinas, el bloqueo y la alternativa escritos en la pregunta |
 | 4 | Pasa a Copilot las palabras del usuario sin reformularlas ni decirle qué fuentes usar. Llama a un agente especializado solo si el usuario pide algo de su ámbito | Copilot elige bien la fuente; no hay llamadas de relleno |
 | 5 | **No inventes datos.** Si Copilot no encuentra lo que otro agente necesita, no lo llames con supuestos: pide esos datos al usuario | Si el correo no trae las oficinas, pregunta en vez de inventar |
-| 7 | Responde con **un apartado numerado por cada parte de la petición, en su orden**, sin nombres de agentes (formato `apartados`, por defecto). `ANSWER_STYLE=integrada` da un texto fluido con transiciones y `agentes`, una sección por agente | La respuesta se lee como un informe ordenado, no como respuestas pegadas |
+| 7 | Responde con **un apartado por cada parte de la petición, en su orden**, sin números ni nombres de agentes (formato `apartados`, por defecto). `ANSWER_STYLE=integrada` da un texto fluido con transiciones y `agentes`, una sección por agente | La respuesta se lee como un informe ordenado, no como respuestas pegadas |
 | 8 | Solo pregunta al usuario si un agente dice que **no puede seguir** sin un dato | Con «revisa mis correos» no pregunta: sabe de dónde sacar los datos |
 
 ### 3. Un bucle de pasos
@@ -661,9 +661,9 @@ La **espera** no está programada: el modelo no puede llamar a Soporte con datos
 
 ### La respuesta final: un apartado por parte de la petición
 
-En modo Auto, `gpt-5-mini` **combina** las respuestas en un informe con **un apartado numerado por cada parte de la petición**, en **el orden en que el usuario las pidió** (no el de los agentes), al estilo de Microsoft Copilot:
+En modo Auto, `gpt-5-mini` **combina** las respuestas en un informe con **un apartado por cada parte de la petición**, en **el orden en que el usuario las pidió** (no el de los agentes), al estilo de Microsoft Copilot:
 
-- cada apartado empieza con `## N. Título` («1. Correos sobre el simulador de altas», «2. Incidencia preparada», «3. Autorización del alta de 12.500 EUR»…) y se separa del siguiente con una línea;
+- cada apartado empieza con `## Título`, sin número («Correos sobre el simulador de altas», «Incidencia preparada», «Autorización del alta de 12.500 EUR»…), y se separa del siguiente con una línea. Los números se quitaron porque el modelo sigue el orden de la petición, pero no se puede garantizar al 100 %;
 - dentro, una o dos frases con la respuesta, datos clave en negrita, subtítulos en negrita (**Señales positivas**, **Acciones recomendadas**), listas y tablas (borradores en Campo | Valor, comparaciones de oportunidades);
 - **sin nombres de agentes**: quién aporta cada dato se ve en la traza;
 - los avisos van en su apartado y «Escenario sintético de formación», una sola vez al final.
@@ -672,7 +672,7 @@ Reglas de contenido que evitan relleno: conservar las cifras concretas de los ag
 
 | `ANSWER_STYLE` | Formato |
 |---|---|
-| `apartados` (por defecto) | Apartados numerados en el orden de la petición, sin nombres de agentes |
+| `apartados` (por defecto) | Un apartado por parte, en el orden de la petición, sin números ni nombres de agentes |
 | `integrada` | Un texto fluido en el orden de la petición, con transiciones («En tus correos…», «En cuanto a la autorización…») y diciendo qué agente aporta cada dato |
 | `agentes` | Una sección por agente, encabezada por su nombre |
 
@@ -682,7 +682,7 @@ Reglas de contenido que evitan relleno: conservar las cifras concretas de los ag
 - **Cambiar de formato:** `ANSWER_STYLE` en `.env` y reiniciar (en Azure, `.\infra\deploy.ps1`).
 - Las llamadas directas a un agente no cambian: su respuesta se muestra tal cual. En el plan B por reglas las respuestas se siguen mostrando por agente, porque no hay modelo que las redacte.
 
-Comprobado con el modelo real el 21/12/2026 con la petición de cinco partes (correos, incidencia, autorización de 12.500 EUR, señales de Salesforce y riesgo de Contoso): dos llamadas a Copilot en paralelo con las palabras del usuario, Operativa y Renovaciones a la vez y Soporte después con los datos del correo; cinco apartados en el orden de la pregunta, en 97 s. Antes (19/12/2026, formato `integrada`): el escenario estrella en 68 s; «…y además dime el tiempo en Alcobendas» añade una segunda llamada a Copilot sin perder las demás partes.
+Comprobado con el modelo real el 21/12/2026 con la petición de cinco partes (correos, incidencia, autorización de 12.500 EUR, señales de Salesforce y riesgo de Contoso): dos llamadas a Copilot en paralelo con las palabras del usuario, Operativa y Renovaciones a la vez y Soporte después con los datos del correo; cinco apartados en el orden de la pregunta, en 97 s (entonces numerados). Antes (19/12/2026, formato `integrada`): el escenario estrella en 68 s; «…y además dime el tiempo en Alcobendas» añade una segunda llamada a Copilot sin perder las demás partes.
 
 ## Respuestas en streaming
 
@@ -706,6 +706,7 @@ El tiempo total no baja; lo que cambia es que el usuario ve progreso desde el pr
 
 **Por debajo:**
 - Cada evento `call_text` lleva el texto acumulado y se envía como mucho cada 150 ms; la web lo pinta como mucho una vez por fotograma. Al terminar, la tarjeta y el chat se sustituyen por la versión final, con las citas.
+- **Respuestas en varios mensajes.** El gateway reenvía el artefacto completo (`append: false`) al final de cada mensaje del agente. Si Microsoft Copilot responde en dos mensajes (por ejemplo, escribe los primeros apartados, usa la aptitud de Salesforce y sigue), el segundo artefacto completo solo trae el segundo mensaje. Si no continúa al anterior, el cliente lo añade a continuación en vez de sustituirlo y lo registra en el log («llega otro completo que no continúa al anterior»). Antes del 21/12/2026 se perdía la primera parte y la respuesta empezaba, por ejemplo, en «3. Salesforce».
 - **Si el streaming falla antes de recibir ningún evento** (por ejemplo, un agente que no lo admite), el orquestador repite la pregunta con `SendMessage` sin que se note. Si falla a mitad, se muestra el error, para no enviar la pregunta dos veces al agente.
 - Si el modelo no admite streaming, ese paso se hace sin él.
 - La CLI lo enseña con `--stream`: `.\.venv\Scripts\python.exe cliente\a2a_cli.py --agente operativa --stream`.
