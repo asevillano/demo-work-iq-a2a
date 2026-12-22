@@ -1,6 +1,6 @@
 DEMO A2A WORK IQ
 
-1) Microsoft Copilot
+1) Microsoft Copilot > Work IQ
 
 resume mis reuniones de las dos ultimas semanas
 
@@ -34,6 +34,7 @@ Hay un error en el simulador. ¿Qué prioridad tiene?
 8) Agente Renovaciones (GCP)
 
 Analiza el riesgo de renovación de Fabrikam
+Ordena a los cinco clientes de mayor a menor riesgo de no renovación y justifica la clasificación
 
 9) Auto
 
