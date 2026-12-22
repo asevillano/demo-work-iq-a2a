@@ -737,6 +737,23 @@ Microsoft Copilot por A2A usa **automáticamente los conectores y aptitudes que 
 | **Tarda más** | Las aptitudes consultan los sistemas en vivo: 47-84 s |
 | **Escritura sin probar** | Las aptitudes que escriben (`log-activity`, `account-plan`…) piden confirmación en Copilot Chat y por A2A no hay pantalla. No las uses en la demo sin probarlas antes con datos de prueba |
 | **No invoca agentes por nombre** | «Usa el agente Horizonte Operativa…» no delega en el agente: Copilot busca él mismo en SharePoint. Para usar un agente concreto hay que llamarlo por su identificador |
+| **Sin widgets** | Las tarjetas y gráficos que algunas aptitudes dibujan en Copilot Chat (por ejemplo, la tabla de señales de `deal-signals` o el gráfico por fase de `pipeline-review`) no llegan por A2A: ver [Widgets de las aptitudes](#widgets-de-las-aptitudes-opción-futura) |
+
+### Widgets de las aptitudes (opción futura)
+
+Las aptitudes de Copilotforce presentan sus resultados con la herramienta `display_widget` del servidor MCP de Salesforce, que devuelve una definición de widget en JSON. Copilot Chat la dibuja como una **MCP App**. Por A2A no llega nada de eso: la respuesta capturada el 22/12/2026 para la consulta de `deal-signals` solo trae el texto Markdown, las referencias (los enlaces GraphQL de la org de Salesforce) y la etiqueta de confidencialidad, sin definición de widget ni recurso `ui://`. **Los datos llegan completos en el texto; se pierde la presentación.**
+
+Opciones estudiadas, **no implementadas**:
+
+| Opción | Idea | Valoración |
+|---|---|---|
+| **Retoque de tablas** | La web pinta como etiquetas de color los valores de estado de cualquier tabla («Alto», «Vencido», «En riesgo» en rojo; «Medio» en ámbar; «Bajo», «Al día» en verde) y añade una franja por fila | Sencillo, sin coste ni latencia y válido para cualquier aptitud. No reproduce los widgets ni los gráficos |
+| **Widget genérico** (la preferida) | Igual que el modo `dynamic` de `display_widget`: un catálogo pequeño de bloques (cifras clave, barras, tabla con estados, lista de señales) y un paso en el que `gpt-5-mini` convierte la respuesta en un JSON con esos bloques, solo con datos presentes en el texto. La web lo dibuja encima del texto original, indicando que es una presentación del orquestador | Sirve para todas las aptitudes sin programar nada por aptitud. Una llamada extra al modelo (3-5 s). Hay que vigilar que la extracción no invente datos |
+| Pedir el JSON a Copilot en la pregunta | Añadir «incluye un bloque JSON…» | Desaconsejada: rompe la regla de pasar a Copilot las palabras del usuario y puede cambiar la aptitud que elige |
+| Servidor MCP de Salesforce directo | El orquestador llama a `display_widget` y monta la MCP App en la web | Daría el widget real, pero se sale de Work IQ, exige el OAuth de Salesforce de cada usuario y que la web cargue y comunique la MCP App como hace Copilot Chat |
+| Soporte nativo en Work IQ | Que el gateway A2A transmita los widgets | No existe hoy; se puede proponer a Microsoft |
+
+Mientras tanto, para enseñar el widget en la demo, abre la misma consulta en Copilot Chat junto a la web (escena 8).
 
 ## Agentes de otras nubes: el agente de Google Cloud
 
