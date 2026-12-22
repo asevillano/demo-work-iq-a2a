@@ -2,7 +2,7 @@
 
 Demo de **Work IQ A2A**: una aplicación habla con **Microsoft Copilot** y con **agentes propios** (de Agent Builder, de Copilot Studio y, a través de Copilot Studio, de otra nube) por el protocolo abierto **A2A**, siempre con la **identidad del usuario** y sus permisos de Microsoft 365.
 
-- **Caso 1, llamar a un agente por A2A.** Una CLI en Python habla por A2A v1.0, a través del gateway de Work IQ, con **Microsoft Copilot** (el agente por defecto del gateway) y con tres agentes: **Agente Operativa** (Agent Builder), **Agente Soporte** (Copilot Studio) y **Agente Renovaciones** (Copilot Studio, que delega por A2A en un agente de **Google Cloud**).
+- **Caso 1, llamar a un agente por A2A (opcional, por consola).** Una CLI en Python habla por A2A v1.0, a través del gateway de Work IQ, con **Microsoft Copilot** (el agente por defecto del gateway) y con tres agentes: **Agente Operativa** (Agent Builder), **Agente Soporte** (Copilot Studio) y **Agente Renovaciones** (Copilot Studio, que delega por A2A en un agente de **Google Cloud**).
 - **Caso 2, orquestador multiagente.** Una web (FastAPI + MSAL.js) inicia sesión con el usuario, cambia su token por uno de Work IQ con **On-Behalf-Of** y un modelo de Foundry decide a qué agentes llamar, en qué orden y con qué pregunta; después redacta una única respuesta.
 
 La demo se construyó y validó en un tenant interno de demostración. Este documento explica cómo **montarla en tu propio tenant**: todo el contenido de negocio es **sintético** (la entidad ficticia *Banco Horizonte Demo*) y viene en [kit/](kit/README.md).
@@ -93,80 +93,70 @@ En la web, la CLI, la traza y las respuestas del orquestador los agentes se mues
 
 ```mermaid
 flowchart LR
-    subgraph Usuario["Equipo del presentador"]
-        SPA["Página web en Edge<br/>MSAL.js"]
-        CLI["CLI Python<br/>cliente/a2a_cli.py<br/>(caso 1)"]
-    end
+    USER["Usuario en Edge<br/>página web de la demo"]
 
-    subgraph Orq["Orquestador FastAPI · localhost:8000 (caso 2)"]
-        AUTH["auth.py<br/>valida JWT + OBO"]
-        ROUTER["router.py<br/>tool calling · plan B por reglas"]
-        A2A["workiq/a2a.py<br/>cliente A2A v1.0"]
+    subgraph Orq["Orquestador · web + API"]
+        ORQ["valida el token y hace OBO<br/>decide los agentes<br/>los llama por A2A"]
     end
 
     subgraph Azure["Azure · tu tenant"]
-        ENTRA["Microsoft Entra ID"]
-        FOUNDRY["Foundry · gpt-5-mini"]
+        ENTRA["Microsoft Entra ID<br/>inicio de sesión y tokens"]
+        FOUNDRY["Foundry · gpt-5-mini<br/>decide qué agentes usar"]
     end
 
-    subgraph WIQ["Gateway de Work IQ · workiq.svc.cloud.microsoft/a2a"]
-        GW["A2A JSON-RPC 1.0<br/>WorkIQAgent.Ask · créditos · gobernanza"]
+    subgraph WIQ["Work IQ"]
+        GW["Gateway A2A<br/>token del usuario · créditos · gobernanza"]
+    end
+
+    subgraph Agentes["Agentes del usuario"]
         COP["Microsoft Copilot<br/>agente por defecto"]
         OPE["Agente Operativa<br/>Agent Builder"]
         SOP["Agente Soporte<br/>Copilot Studio"]
         REN["Agente Renovaciones<br/>Copilot Studio"]
     end
 
-    subgraph GCP["Google Cloud"]
-        GA2A["Cloud Run · renewal-risk-a2a<br/>A2A 0.3 · ADK + Gemini 2.5 Flash"]
-    end
-
     M365[("Microsoft 365 · Work IQ<br/>correo, calendario, Teams,<br/>SharePoint, OneDrive")]
+    GCP["Google Cloud · Cloud Run<br/>agente ADK + Gemini"]
 
-    SPA -- "1 · login access_as_user" --> ENTRA
-    SPA -- "2 · POST /api/chat/stream<br/>Bearer · respuesta SSE" --> AUTH
-    AUTH -- "3 · OBO → aud api://workiq" --> ENTRA
-    AUTH --> ROUTER
-    ROUTER -- "4 · decide agentes" --> FOUNDRY
-    ROUTER --> A2A
-    A2A -- "5 · SendStreamingMessage<br/>token del usuario" --> GW
-    CLI -- "login cliente público" --> ENTRA
-    CLI -- "SendMessage<br/>(o --stream)" --> GW
-    GW -- "sin id de agente" --> COP
-    GW -- "id de agente → agent card" --> OPE
-    GW -- "id de agente → agent card" --> SOP
-    GW -- "id de agente → agent card" --> REN
-    REN -- "A2A · X-API-Key" --> GA2A
+    USER -- "1 · inicia sesión" --> ENTRA
+    USER -- "2 · pregunta" --> ORQ
+    ORQ -- "3 · OBO" --> ENTRA
+    ORQ -- "4 · ¿qué agentes?" --> FOUNDRY
+    ORQ -- "5 · A2A con el token del usuario" --> GW
+    GW -- "sin id" --> COP
+    GW -- "con id" --> OPE
+    GW -- "con id" --> SOP
+    GW -- "con id" --> REN
     COP --> M365
     OPE --> M365
     SOP --> M365
+    REN -- "A2A" --> GCP
 ```
 
-1. El navegador inicia sesión con Entra y obtiene un token para el orquestador (`access_as_user`).
-2. Llama a `/api/chat/stream`. El orquestador valida el token y, por SSE, envía la traza en directo.
-3. Con **On-Behalf-Of**, el orquestador cambia ese token por uno del **mismo usuario** con audiencia `api://workiq.svc.cloud.microsoft`.
-4. `gpt-5-mini` en Foundry decide a qué agentes consultar y en qué orden (en modo directo o por reglas no interviene).
-5. El cliente A2A envía `SendStreamingMessage` al gateway de Work IQ (o `SendMessage` si el streaming está desactivado; ver [Respuestas en streaming](#respuestas-en-streaming)): sin identificador de agente responde **Microsoft Copilot**; con él, el gateway resuelve la agent card y enruta a **Agente Operativa**, **Agente Soporte** u **Agente Renovaciones**. Todos responden con los datos de Microsoft 365 que ese usuario puede ver; Agente Renovaciones, además, delega por A2A en el agente de Google Cloud ([gcp_a2a/](gcp_a2a/README.md)).
+1. **Inicia sesión.** El usuario abre la web en Edge y entra con su cuenta de Microsoft Entra ID.
+2. **Pregunta.** La web envía la pregunta al orquestador con el token del usuario y recibe en directo el progreso y la respuesta.
+3. **OBO.** El orquestador comprueba el token y pide a Entra uno nuevo **del mismo usuario** para Work IQ (*On-Behalf-Of*).
+4. **¿Qué agentes?** En modo Auto, `gpt-5-mini` en Foundry decide a qué agentes llamar y en qué orden; en llamada directa a un agente, este paso no existe.
+5. **A2A.** El orquestador llama al gateway de Work IQ con el token del usuario. Sin identificador de agente responde **Microsoft Copilot**; con identificador, el gateway lo envía al agente: **Operativa**, **Soporte** o **Renovaciones**, que a su vez delega por A2A en un agente de Google Cloud ([gcp_a2a/](gcp_a2a/README.md)). Las respuestas vuelven por el mismo camino y el orquestador las combina.
+
+La CLI del caso 1 ([cliente/a2a_cli.py](cliente/a2a_cli.py)) no aparece en el diagrama: es una herramienta opcional que se salta el orquestador y llama directamente al gateway con su propio token.
 
 <details>
 <summary>Versión en texto (si tu visor no muestra Mermaid)</summary>
 
 ```text
-                         ┌─────────────── Caso 2 ────────────────┐
- Navegador (MSAL.js) ──► │ Orquestador FastAPI                   │
-  token aud=api://orq    │  1. valida JWT (firma, aud, scp)      │
-                         │  2. OBO → token aud=api://workiq...   │
-                         │  3. gpt-5-mini (Foundry) elige agente │
-                         └───────────────┬───────────────────────┘
-                                         │ A2A v1.0 JSON-RPC  (SendStreamingMessage o SendMessage + contextId)
- CLI Python (Caso 1) ────────────────────┤ mismo token: WorkIQAgent.Ask
-                                         ▼
-     Gateway de Work IQ: https://workiq.svc.cloud.microsoft/a2a/   (API, auth, facturación, gobernanza)
-                 ├── (sin id de agente) ..... Microsoft Copilot (agente por defecto)  ┐
-                 ├── {id}/.well-known/agent-card.json → url → Agente Operativa     ├ todos razonan sobre
-                 ├── {id}/.well-known/agent-card.json → url → Agente Soporte       ┘ Work IQ (datos M365)
-                 └── {id}/.well-known/agent-card.json → url → Agente Renovaciones (Copilot Studio)
-                                                                   └─ A2A 0.3 ─► Cloud Run (GCP): ADK + Gemini
+ Usuario en Edge ──1 inicia sesión──► Microsoft Entra ID ◄──3 OBO──┐
+      │                                                            │
+      2 pregunta                                                   │
+      ▼                                                            │
+ Orquestador (web + API) ──────────────────────────────────────────┘
+      │  ◄──4 ¿qué agentes?──► Foundry · gpt-5-mini
+      5 A2A con el token del usuario
+      ▼
+ Gateway A2A de Work IQ ──sin id──► Microsoft Copilot ──────┐
+                        ──con id──► Agente Operativa ───────┼──► Microsoft 365 (correo, Teams, SharePoint…)
+                        ──con id──► Agente Soporte ─────────┘
+                        ──con id──► Agente Renovaciones ──A2A──► Google Cloud (ADK + Gemini)
 ```
 
 </details>
@@ -179,23 +169,22 @@ Todas las llamadas son **delegadas**: Microsoft Copilot y los agentes ven solo l
 
 | Bloque | Componente | Qué es, en breve | Qué hace en la demo |
 |---|---|---|---|
-| Equipo del presentador | **Página web en Edge · MSAL.js** | La web del caso 2. **MSAL.js** es la librería de Microsoft para iniciar sesión con Entra ID y obtener tokens desde el navegador | La interfaz del caso 2 ([orquestador/static/](orquestador/static/)): HTML y JavaScript sin framework que sirve el propio orquestador en `http://localhost:8000`. Usa **MSAL.js** (Microsoft Authentication Library para el navegador, incluida en `vendor/`) para iniciar sesión con Entra por redirección y pedir, de forma silenciosa, un token para el orquestador (`api://<ORCH_APP_ID>/access_as_user`), que guarda en `sessionStorage`. Envía cada pregunta a `/api/chat/stream` con ese token en la cabecera `Authorization` y lee la respuesta SSE con `fetch` (`EventSource` no admite POST ni cabeceras). Pinta el chat, los botones de agentes, las sugerencias y la **traza A2A** en directo. Edge, porque tiene la sesión de Windows y el broker de autenticación |
-| Equipo del presentador | **CLI Python · `cliente/a2a_cli.py` (caso 1)** | Programa de consola en Python que llama a los agentes por A2A, sin intermediarios | Cliente de consola que habla A2A directamente con el gateway, sin orquestador ni modelo. Es una aplicación de **cliente público** (`CLIENT_APP_ID`): MSAL para Python abre el navegador, obtiene un token del usuario con audiencia Work IQ y lo guarda en `.cache/` para reutilizarlo. Permite elegir agente (`--agente`), ver el JSON-RPC (`--show-wire`), recibir la respuesta en streaming (`--stream`) y mantener conversaciones de varios turnos (`contextId`) |
-| Orquestador FastAPI (caso 2) | **Orquestador FastAPI · `localhost:8000`** | Servidor web en Python (**FastAPI** es un framework para crear APIs) que recibe las preguntas y coordina a los agentes | Servidor web en Python ([orquestador/main.py](orquestador/main.py)) que sirve la página y expone la API: `/api/config` (configuración pública para MSAL.js), `/api/chat/stream` (pregunta con progreso por SSE), `/api/chat` (igual, sin streaming), `/api/agentes` (agent cards) y `/api/reset` (nueva conversación). Guarda en memoria las conversaciones de cada usuario y los `contextId` de cada agente. Corre en local con `start.ps1` o en Azure Container Apps |
-| Orquestador FastAPI (caso 2) | **`auth.py` · valida JWT + OBO** | Módulo de seguridad: comprueba el token del usuario (**JWT**, token firmado de Entra) y lo cambia por uno para Work IQ (**OBO**, *On-Behalf-Of*) | Seguridad de la API ([orquestador/auth.py](orquestador/auth.py)). **Valida** el token del navegador: firma con las claves públicas de Entra, emisor, audiencia (el orquestador), caducidad, tenant (`tid`) y permiso `access_as_user` (`scp`); si algo falla, responde 401/403. Después hace el **On-Behalf-Of**: con su secreto (`ORCH_CLIENT_SECRET`) cambia ese token por otro **del mismo usuario** para Work IQ (`api://workiq.svc.cloud.microsoft`, permiso `WorkIQAgent.Ask`) |
-| Orquestador FastAPI (caso 2) | **`router.py` · tool calling · plan B por reglas** | Módulo que decide a qué agentes llamar: con un modelo de lenguaje (**tool calling**: el modelo elige herramientas) o con palabras clave | El cerebro del modo Auto ([orquestador/router.py](orquestador/router.py)). Presenta cada agente al modelo como una **herramienta** (`consultar_workiq`, `consultar_operativa`…) y repite hasta 6 pasos: el modelo pide herramientas, el código las ejecuta en paralelo y le devuelve las respuestas; cuando no pide más, su texto es la respuesta final, en apartados. Aplica las reglas del prompt y quita los ofrecimientos finales. **Plan B** (`ROUTER_MODE=rules`): sin modelo, elige agentes por palabras clave. En llamada directa a un agente no interviene el modelo |
-| Orquestador FastAPI (caso 2) | **`workiq/a2a.py` · cliente A2A v1.0** | Módulo que implementa el protocolo **A2A** (*Agent2Agent*, estándar abierto para que agentes se comuniquen) | Cliente del protocolo, compartido por la CLI y el orquestador ([workiq/a2a.py](workiq/a2a.py)). Descarga la agent card de cada agente, envía `SendMessage` o `SendStreamingMessage` (JSON-RPC 2.0 con la cabecera `A2A-Version: 1.0`), añade la zona horaria del usuario (`metadata.Location`) y el `contextId` de la conversación, reconstruye la respuesta a partir de los eventos SSE y extrae el texto y las citas. Lista el catálogo del usuario (`/a2a/.agents`) y traduce los errores del gateway en pistas |
-| Azure · tu tenant | **Microsoft Entra ID** | El servicio de identidad de Microsoft (antes Azure AD): usuarios, aplicaciones y tokens | El proveedor de identidad. Autentica a los usuarios y emite los tokens: el de la web para el orquestador, el de la CLI para Work IQ y el que cambia el orquestador por OBO. Tiene registradas las dos aplicaciones de la demo y el consentimiento de administrador de `WorkIQAgent.Ask` |
+| Usuario | **Usuario en Edge · página web (MSAL.js)** | La web de la demo. **MSAL.js** es la librería de Microsoft para iniciar sesión con Entra ID y obtener tokens desde el navegador | La interfaz de la demo ([orquestador/static/](orquestador/static/)): HTML y JavaScript sin framework que sirve el propio orquestador en `http://localhost:8000`. Usa **MSAL.js** (Microsoft Authentication Library para el navegador, incluida en `vendor/`) para iniciar sesión con Entra por redirección y pedir, de forma silenciosa, un token para el orquestador (`api://<ORCH_APP_ID>/access_as_user`), que guarda en `sessionStorage`. Envía cada pregunta a `/api/chat/stream` con ese token en la cabecera `Authorization` y lee la respuesta SSE con `fetch` (`EventSource` no admite POST ni cabeceras). Pinta el chat, los botones de agentes, las sugerencias y la **traza A2A** en directo. Edge, porque tiene la sesión de Windows y el broker de autenticación |
+| Orquestador | **Orquestador · web + API (FastAPI)** | Servidor web en Python (**FastAPI** es un framework para crear APIs) que recibe las preguntas y coordina a los agentes | Servidor web en Python ([orquestador/main.py](orquestador/main.py)) que sirve la página y expone la API: `/api/config` (configuración pública para MSAL.js), `/api/chat/stream` (pregunta con progreso por SSE), `/api/chat` (igual, sin streaming), `/api/agentes` (agent cards) y `/api/reset` (nueva conversación). Guarda en memoria las conversaciones de cada usuario y los `contextId` de cada agente. Corre en local con `start.ps1` o en Azure Container Apps |
+| Orquestador (por dentro) | **`auth.py` · valida el token y hace OBO** | Módulo de seguridad: comprueba el token del usuario (**JWT**, token firmado de Entra) y lo cambia por uno para Work IQ (**OBO**, *On-Behalf-Of*) | Seguridad de la API ([orquestador/auth.py](orquestador/auth.py)). **Valida** el token del navegador: firma con las claves públicas de Entra, emisor, audiencia (el orquestador), caducidad, tenant (`tid`) y permiso `access_as_user` (`scp`); si algo falla, responde 401/403. Después hace el **On-Behalf-Of**: con su secreto (`ORCH_CLIENT_SECRET`) cambia ese token por otro **del mismo usuario** para Work IQ (`api://workiq.svc.cloud.microsoft`, permiso `WorkIQAgent.Ask`) |
+| Orquestador (por dentro) | **`router.py` · decide los agentes** | Módulo que decide a qué agentes llamar: con un modelo de lenguaje (**tool calling**: el modelo elige herramientas) o con palabras clave | El cerebro del modo Auto ([orquestador/router.py](orquestador/router.py)). Presenta cada agente al modelo como una **herramienta** (`consultar_workiq`, `consultar_operativa`…) y repite hasta 6 pasos: el modelo pide herramientas, el código las ejecuta en paralelo y le devuelve las respuestas; cuando no pide más, su texto es la respuesta final, en apartados. Aplica las reglas del prompt y quita los ofrecimientos finales. **Plan B** (`ROUTER_MODE=rules`): sin modelo, elige agentes por palabras clave. En llamada directa a un agente no interviene el modelo |
+| Orquestador (por dentro) | **`workiq/a2a.py` · los llama por A2A** | Módulo que implementa el protocolo **A2A** (*Agent2Agent*, estándar abierto para que agentes se comuniquen) | Cliente del protocolo ([workiq/a2a.py](workiq/a2a.py)), que también usa la CLI opcional. Descarga la agent card de cada agente, envía `SendMessage` o `SendStreamingMessage` (JSON-RPC 2.0 con la cabecera `A2A-Version: 1.0`), añade la zona horaria del usuario (`metadata.Location`) y el `contextId` de la conversación, reconstruye la respuesta a partir de los eventos SSE y extrae el texto y las citas. Lista el catálogo del usuario (`/a2a/.agents`) y traduce los errores del gateway en pistas |
+| Azure · tu tenant | **Microsoft Entra ID** | El servicio de identidad de Microsoft (antes Azure AD): usuarios, aplicaciones y tokens | El proveedor de identidad. Autentica a los usuarios y emite los tokens: el de la web para el orquestador y el que cambia el orquestador por OBO para Work IQ. Tiene registradas las dos aplicaciones de la demo y el consentimiento de administrador de `WorkIQAgent.Ask` |
 | Azure · tu tenant | **Foundry · gpt-5-mini** | Plataforma de modelos de IA de Microsoft (**Microsoft Foundry**) con el modelo de lenguaje `gpt-5-mini` de OpenAI | Modelo de Microsoft Foundry (Azure OpenAI) que usa `router.py` en modo Auto, con *tool calling*, para repartir la petición entre agentes y redactar la respuesta final. El orquestador se autentica con Entra ID (tu `az login` en local, una identidad administrada en Azure), sin claves. No ve los datos de Microsoft 365 directamente: solo las respuestas que le devuelven los agentes |
-| Gateway de Work IQ | **Gateway A2A · JSON-RPC 1.0 · `WorkIQAgent.Ask` · créditos · gobernanza** | Punto de entrada de Work IQ para hablar A2A con Copilot y los agentes del usuario (**JSON-RPC**: formato de llamada en JSON) | La entrada única, `https://workiq.svc.cloud.microsoft/a2a/`. Comprueba el token del usuario (audiencia Work IQ y permiso `WorkIQAgent.Ask`), aplica la directiva de gasto (créditos de Copilot) y la gobernanza del tenant, publica las agent cards y enruta cada mensaje: sin identificador, a Microsoft Copilot; con identificador, al agente del catálogo de Microsoft 365 Copilot del usuario |
-| Gateway de Work IQ | **Microsoft Copilot · agente por defecto** | El Microsoft 365 Copilot del usuario, accesible como un agente más | El Microsoft 365 Copilot del usuario, expuesto como agente A2A. Responde con el correo, el calendario, Teams y los documentos del usuario, con los conectores y aptitudes que tenga activados en Copilot Chat (Salesforce, SAS Viya…) y con conocimiento general. En el orquestador es el destino por defecto de todo lo que no sea de un agente especializado |
-| Gateway de Work IQ | **Agente Operativa · Agent Builder** | Agente declarativo (instrucciones + fuentes de SharePoint) creado sin código con **Agent Builder** | Agente **declarativo** *Horizonte Operativa*, creado con Agent Builder desde la biblioteca `OperativaDemo` de SharePoint ([kit](kit/agentes/horizonte-operativa.md)). Responde sobre los procedimientos sintéticos de Cuenta Nexo Demo: documentación de alta, autorizaciones por importe (tramos A/B/C) y lo que «no consta». Usa el motor de Copilot con unas instrucciones y fuentes acotadas |
-| Gateway de Work IQ | **Agente Soporte · Copilot Studio** | Agente creado en **Copilot Studio**, la herramienta de Microsoft para construir agentes con poco código | Agente *Horizonte Soporte* de Copilot Studio, publicado en Microsoft 365 Copilot ([kit](kit/agentes/horizonte-soporte.md)). Clasifica incidencias del simulador de altas (P1/P2/P3) con el catálogo de `OperativaDemo`, pide los datos que faltan (oficinas, bloqueo, alternativa) y prepara un borrador de ficha **sin registrarla** |
-| Gateway de Work IQ | **Agente Renovaciones · Copilot Studio** | Agente de Copilot Studio que hace de puente hacia un agente de otra nube | Agente *Horizonte Renovaciones* de Copilot Studio que **no razona por sí mismo**: tiene conectado un agente A2A externo y le pasa cada petición ([kit](kit/agentes/horizonte-renovaciones.md)). Es el puente para llegar a un agente de otra nube, porque el gateway no admite registrar agentes A2A externos ([Agentes de otras nubes](#agentes-de-otras-nubes-el-agente-de-google-cloud)) |
-| Google Cloud | **Cloud Run · `renewal-risk-a2a` · A2A 0.3 · ADK + Gemini 2.5 Flash** | Agente de Google (**ADK**: Agent Development Kit; **Gemini**: su modelo) publicado en **Cloud Run**, el servicio de contenedores de Google Cloud | Agente *Renewal Risk Analyst* de Google ([gcp_a2a/](gcp_a2a/README.md)): un agente ADK con Gemini 2.5 Flash publicado como servidor A2A 0.3 en Cloud Run y protegido con una clave (`X-API-Key`). Analiza el riesgo de renovación de un cliente con datos de Salesforce y ServiceNow (por MCP), uso del producto y contratos (Vertex AI Search), y redacta un correo de customer success que no envía. No recibe la identidad del usuario: solo la clave de la conexión de Copilot Studio |
+| Work IQ | **Gateway A2A · token del usuario · créditos · gobernanza** | Punto de entrada de Work IQ para hablar A2A con Copilot y los agentes del usuario (**JSON-RPC**: formato de llamada en JSON) | La entrada única, `https://workiq.svc.cloud.microsoft/a2a/`. Comprueba el token del usuario (audiencia Work IQ y permiso `WorkIQAgent.Ask`), aplica la directiva de gasto (créditos de Copilot) y la gobernanza del tenant, publica las agent cards y enruta cada mensaje: sin identificador, a Microsoft Copilot; con identificador, al agente del catálogo de Microsoft 365 Copilot del usuario |
+| Agentes del usuario | **Microsoft Copilot · agente por defecto** | El Microsoft 365 Copilot del usuario, accesible como un agente más | El Microsoft 365 Copilot del usuario, expuesto como agente A2A. Responde con el correo, el calendario, Teams y los documentos del usuario, con los conectores y aptitudes que tenga activados en Copilot Chat (Salesforce, SAS Viya…) y con conocimiento general. En el orquestador es el destino por defecto de todo lo que no sea de un agente especializado |
+| Agentes del usuario | **Agente Operativa · Agent Builder** | Agente declarativo (instrucciones + fuentes de SharePoint) creado sin código con **Agent Builder** | Agente **declarativo** *Horizonte Operativa*, creado con Agent Builder desde la biblioteca `OperativaDemo` de SharePoint ([kit](kit/agentes/horizonte-operativa.md)). Responde sobre los procedimientos sintéticos de Cuenta Nexo Demo: documentación de alta, autorizaciones por importe (tramos A/B/C) y lo que «no consta». Usa el motor de Copilot con unas instrucciones y fuentes acotadas |
+| Agentes del usuario | **Agente Soporte · Copilot Studio** | Agente creado en **Copilot Studio**, la herramienta de Microsoft para construir agentes con poco código | Agente *Horizonte Soporte* de Copilot Studio, publicado en Microsoft 365 Copilot ([kit](kit/agentes/horizonte-soporte.md)). Clasifica incidencias del simulador de altas (P1/P2/P3) con el catálogo de `OperativaDemo`, pide los datos que faltan (oficinas, bloqueo, alternativa) y prepara un borrador de ficha **sin registrarla** |
+| Agentes del usuario | **Agente Renovaciones · Copilot Studio** | Agente de Copilot Studio que hace de puente hacia un agente de otra nube | Agente *Horizonte Renovaciones* de Copilot Studio que **no razona por sí mismo**: tiene conectado un agente A2A externo y le pasa cada petición ([kit](kit/agentes/horizonte-renovaciones.md)). Es el puente para llegar a un agente de otra nube, porque el gateway no admite registrar agentes A2A externos ([Agentes de otras nubes](#agentes-de-otras-nubes-el-agente-de-google-cloud)) |
+| Google Cloud | **Cloud Run · agente ADK + Gemini** | Agente de Google (**ADK**: Agent Development Kit; **Gemini**: su modelo) publicado en **Cloud Run**, el servicio de contenedores de Google Cloud | Agente *Renewal Risk Analyst* de Google ([gcp_a2a/](gcp_a2a/README.md)): un agente ADK con Gemini 2.5 Flash publicado como servidor A2A 0.3 en Cloud Run (`renewal-risk-a2a`) y protegido con una clave (`X-API-Key`). Analiza el riesgo de renovación de un cliente con datos de Salesforce y ServiceNow (por MCP), uso del producto y contratos (Vertex AI Search), y redacta un correo de customer success que no envía. No recibe la identidad del usuario: solo la clave de la conexión de Copilot Studio |
 | Microsoft 365 | **Microsoft 365 · Work IQ** | Los datos de trabajo del usuario y la capa de inteligencia de Microsoft que los interpreta con sus permisos | Los datos de trabajo del usuario (correo, calendario, Teams, SharePoint, OneDrive) y la capa de inteligencia de Work IQ, que los entiende respetando los permisos de cada usuario. Microsoft Copilot y los agentes de Microsoft 365 razonan sobre ella; por eso el lector no ve el documento restringido que sí ve el presentador |
 
-Las flechas del diagrama siguen una petición del caso 2 (pasos 1 a 5 de arriba). La CLI del caso 1 se salta el orquestador: obtiene su propio token para Work IQ y llama directamente al gateway.
+Las filas «Orquestador (por dentro)» son las tres piezas del cuadro del orquestador. La CLI opcional del caso 1 no está en el diagrama: usa `workiq/a2a.py` con su propio token, sin orquestador.
 
 ## Casos de uso
 
@@ -262,7 +251,7 @@ Patrones que la demo traslada a proyectos reales:
 | [5](#paso-5-registrar-las-aplicaciones-en-entra) | Registrar las dos aplicaciones en Entra | Administrador | 5 min |
 | [6](#paso-6-modelo-de-foundry-para-el-orquestador) | Modelo `gpt-5-mini` en Foundry | Presentador con permisos en Azure | 10 min |
 | [7](#paso-7-identificadores-de-los-agentes) | Identificadores A2A de los agentes en `.env` | Presentador | 5 min |
-| [8](#paso-8-probar-el-caso-1-cli) | Probar el caso 1 (CLI) | Presentador | 5 min |
+| [8](#paso-8-opcional-probar-el-caso-1-cli) | Opcional: probar el caso 1 (CLI) | Presentador | 5 min |
 | [9](#paso-9-arrancar-el-caso-2-web) | Arrancar y probar el caso 2 (web) | Presentador | 10 min |
 | [10](#paso-10-opcional-agente-de-otra-nube) | Opcional: agente de otra nube | Presentador | Variable |
 | [11](#paso-11-opcional-conectores-y-aptitudes) | Opcional: conectores y aptitudes del usuario | Presentador | Variable |
@@ -381,7 +370,7 @@ Opciones de [listar_agentes.py](cliente/listar_agentes.py), combinables:
 
 Cada usuario ve **su** catálogo: un agente que no esté compartido con el lector saldrá con `✖` al ejecutarlo con su usuario. El catálogo se obtiene de `GET /a2a/.agents`, un endpoint sin documentar que usa la CLI de Work IQ (`npm install -g @microsoft/workiq`, `workiq config set experimental=true`, `workiq list-agents`), que es la alternativa oficial. Otra forma: abre el agente en Microsoft 365 Copilot; el identificador es la parte de la URL que va tras `/agents/copilotstudio/`.
 
-### Paso 8. Probar el caso 1 (CLI)
+### Paso 8. Opcional: probar el caso 1 (CLI)
 
 ```powershell
 .\.venv\Scripts\python.exe cliente\a2a_cli.py --agente operativa -p "¿Quién autoriza 12.500 EUR de importe inicial simulado?"
