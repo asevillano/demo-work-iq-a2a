@@ -12,6 +12,7 @@ La demo se construyó y validó en un tenant interno de demostración. Este docu
 - [Qué es Work IQ A2A](#qué-es-work-iq-a2a)
 - [La solución](#la-solución) y [Arquitectura](#arquitectura)
 - [Casos de uso](#casos-de-uso)
+- [Video de demo](#video-de-demo)
 - [Requisitos](#requisitos)
 - [Montaje en tu tenant](#montaje-en-tu-tenant), paso a paso, y [Configuración](#configuración-env)
 - [Añadir, cambiar o quitar agentes](#añadir-cambiar-o-quitar-agentes)
@@ -206,6 +207,14 @@ Patrones que la demo traslada a proyectos reales:
 - **Agentes de otras plataformas** (Google, AWS, SAP, desarrollos propios) que necesitan el contexto de Microsoft 365 de un usuario: el patrón OBO + Work IQ de [orquestador/auth.py](orquestador/auth.py).
 - **Orquestadores corporativos** que reparten el trabajo entre agentes de distintos departamentos, publicados una vez en Microsoft 365 Copilot y reutilizados desde cualquier aplicación.
 - **Gobierno centralizado**: las llamadas por A2A pasan por el mismo gateway, la misma facturación y la misma gobernanza que el resto de Microsoft 365 Copilot.
+
+## Video de demo
+
+La web de la demo de principio a fin (unos 7 min, sin audio): consultas a Microsoft Copilot (reuniones, Salesforce, el tiempo), a los agentes especializados y al modo Auto con una petición de varias partes, con la traza A2A en directo a la derecha.
+
+![Demo del orquestador Work IQ A2A](Demo%20Orquestador%20Work%20IQ%20-%20A2A.gif)
+
+Si no se reproduce o se ve pequeño, ábrelo a tamaño completo: [Demo Orquestador Work IQ - A2A.gif](Demo%20Orquestador%20Work%20IQ%20-%20A2A.gif).
 
 ## Requisitos
 
